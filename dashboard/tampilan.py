@@ -106,6 +106,7 @@ a[data-testid="stSidebarNavLink"][aria-current="page"] {{ background: #F2F1F5; b
 a[data-testid="stSidebarNavLink"][aria-current="page"] span {{ color: {TEKS}; font-weight: 700; }}
 
 /* komponen */
+.rata, .isi-tip, .stApp div[data-testid="stMarkdownContainer"] p {{ text-align: justify; }}
 div[data-testid="stMarkdownContainer"]:has(> .komponen) {{ margin-bottom: 0; }}
 .ikon {{ font-family: {IKON}; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal;
          text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-feature-settings: 'liga';
@@ -119,7 +120,7 @@ div[data-testid="stMarkdownContainer"]:has(> .komponen) {{ margin-bottom: 0; }}
 .tip:hover .isi-tip {{ visibility: visible; opacity: 1; }}
 .stApp div[data-testid="stButtonGroup"] button {{ border-radius: 999px; background: #FFFFFF; }}
 .stApp div[data-testid="stButtonGroup"] div {{ flex-wrap: wrap; gap: .45rem; }}
-.stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] {{ background: {TEKS}; border-color: {TEKS}; }}
+.stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] {{ background: {UTAMA}; border-color: {UTAMA}; }}
 .stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] * {{ color: #FFFFFF !important; }}
 .stApp span[data-baseweb="tag"] {{ background: #F1EAF8; }}
 .stApp span[data-baseweb="tag"] * {{ color: {UTAMA} !important; }}
@@ -132,6 +133,7 @@ div[data-testid="stMarkdownContainer"]:has(> .komponen) {{ margin-bottom: 0; }}
 .stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] {{ background: #FFFFFF; box-shadow: 0 0 0 1px {GARIS}; }}
 .stApp div[data-testid="stTabs"] [role="tab"] p {{ font-size: .86rem; font-weight: 600; color: {TEKS_LEMAH}; }}
 .stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] p {{ color: {TEKS}; }}
+.stApp div[data-testid="stTabs"] .react-aria-SelectionIndicator,
 .stApp div[data-testid="stTabs"] div[data-baseweb="tab-highlight"],
 .stApp div[data-testid="stTabs"] div[data-baseweb="tab-border"] {{ display: none; }}
 
@@ -264,7 +266,7 @@ def ringkasan_atas(label, nilai, status, judul, aksen, kalimat, chip, untuk, men
         f'{"tw-border-rose-200 tw-bg-rose-50 tw-text-rose-700" if c[1] else "tw-border-garis tw-bg-white tw-text-tinta"}">'
         f'{c[0]}</span>' for c in chip)
     blok_catatan = (f'<div class="tw-mt-3 tw-flex tw-items-start tw-gap-1.5 tw-text-[0.8rem] tw-text-tinta-lemah">'
-                    f'{ikon("info", "tw-text-[16px]")}<span>{catatan}</span></div>' if catatan else "")
+                    f'{ikon("info", "tw-text-[16px]")}<span class="rata">{catatan}</span></div>' if catatan else "")
     status_html = (f'<span class="tw-mt-2 tw-inline-block tw-rounded-full tw-px-3 tw-py-0.5 tw-text-[0.78rem] '
                    f'tw-font-semibold {"tw-bg-rose-50 tw-text-rose-700" if sorot else "tw-bg-ungu-50 tw-text-ungu-700"}">'
                    f'{status}</span>' if status else "")
@@ -278,7 +280,7 @@ def ringkasan_atas(label, nilai, status, judul, aksen, kalimat, chip, untuk, men
         f'{warna_nilai}">{nilai}</div>{status_html}</div>'
         f'<div><div class="tw-text-[1.55rem] tw-font-bold tw-leading-snug tw-text-tinta">{judul} '
         f'<span class="tw-text-ungu-700">{aksen}</span></div>'
-        f'<div class="tw-mt-2 tw-text-[0.95rem] tw-leading-relaxed tw-text-tinta-lemah">{kalimat}</div>'
+        f'<div class="tw-mt-2 tw-text-[0.95rem] tw-leading-relaxed tw-text-tinta-lemah rata">{kalimat}</div>'
         f'<div class="tw-mt-4 tw-flex tw-flex-wrap tw-gap-2">{chip_html}</div>'
         f'{blok_catatan}'
         f'<div class="tw-mt-4 tw-text-[0.8rem] tw-text-tinta-lemah">Untuk <span class="tw-font-semibold tw-text-tinta">'
@@ -380,7 +382,7 @@ def kartu_tindak(it):
     return (f'<div class="kpi tw-flex tw-h-full tw-flex-col tw-rounded-[16px] tw-border tw-border-solid tw-border-rose-200 '
             f'tw-bg-rose-50/90 tw-p-5"><div class="tw-flex tw-items-start tw-gap-2 tw-text-[0.98rem] tw-font-bold '
             f'tw-leading-snug tw-text-rose-800">{ikon("error", "tw-mt-[1px] tw-text-[19px]")}<span>{it["judul"]}</span></div>'
-            f'<div class="tw-pt-2 tw-text-[0.88rem] tw-leading-relaxed tw-text-tinta">{it["isi"]}</div>'
+            f'<div class="tw-pt-2 tw-text-[0.88rem] tw-leading-relaxed tw-text-tinta rata">{it["isi"]}</div>'
             f'<div class="tw-mt-auto tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2 tw-pt-4">'
             f'<span class="tw-text-[0.8rem] tw-text-tinta-lemah">Untuk <span class="tw-font-semibold tw-text-tinta">'
             f'{it.get("siapa", "-")}</span></span>{link}</div></div>')

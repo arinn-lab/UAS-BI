@@ -92,7 +92,7 @@ def pertumbuhan(df, th):
     pct = (ini - lalu) / lalu * 100
     rentang = f"{t.BULAN[sama[0] - 1]} sampai {t.BULAN[sama[-1] - 1]}"
     arah = "naik" if pct >= 0 else "turun"
-    return (f"{'▲' if pct >= 0 else '▼'} {rentang} {akhir} {arah} {t.angka(abs(pct), 1)}% dari {akhir - 1}", pct < 0)
+    return (f"{rentang} {akhir} {arah} {t.angka(abs(pct), 1)}% dari {akhir - 1}", pct < 0)
 
 
 def teratas(seri):
