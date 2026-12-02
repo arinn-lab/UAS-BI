@@ -15,7 +15,7 @@ SOROT = "#A3264A"
 SOROT_MUDA = "#E7B3C4"
 LATAR = "#EEEDF1"
 TEKS = "#1E1B26"
-TEKS_LEMAH = "#6B6878"
+TEKS_LEMAH = "#433F50"
 GARIS = "#E6E4EA"
 
 WARNA_TAMAN = {
@@ -100,7 +100,7 @@ section[data-testid="stSidebar"] > div:first-child {{ margin: 16px; width: calc(
       -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(107,47,160,.14);
       box-shadow: 0 1px 2px rgba(60,30,90,.06), 0 12px 32px -12px rgba(60,30,90,.22); }}
 div[data-testid="stSidebarNav"] header, div[data-testid="stNavSectionHeader"] {{ font-size: .68rem !important;
-      letter-spacing: .08em; color: #9A97A6 !important; text-transform: uppercase; }}
+      letter-spacing: .08em; color: #5E5A6B !important; text-transform: uppercase; }}
 a[data-testid="stSidebarNavLink"] {{ border-radius: 10px; margin: 1px 0; }}
 a[data-testid="stSidebarNavLink"][aria-current="page"] {{ background: #F2F1F5; box-shadow: inset 3px 0 0 {UTAMA}; }}
 a[data-testid="stSidebarNavLink"][aria-current="page"] span {{ color: {TEKS}; font-weight: 700; }}
