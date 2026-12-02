@@ -35,8 +35,8 @@ DEF = {k[0]: f"{k[1]}. Cara hitung: {k[2]}." for k in KAMUS}
 def filter_tahun(wadah, key, tahun, boleh_semua=True, default=None):
     pilihan = (["Semua"] if boleh_semua else []) + [str(x) for x in tahun]
     awal = default or pilihan[0]
-    nilai = wadah.segmented_control("Tahun", pilihan, default=awal, key=key)
-    nilai = nilai or awal
+    nilai = wadah.selectbox("Tahun", pilihan, index=pilihan.index(awal), key=key, label_visibility="collapsed",
+                            format_func=lambda x: "Semua tahun" if x == "Semua" else f"Tahun {x}")
     return None if nilai == "Semua" else int(nilai)
 
 
@@ -470,7 +470,7 @@ def penjualan(d, info):
                                             key="pj_state") or "Pendapatan"
             if uk_state == "Pendapatan":
                 per_state = s.groupby("customer_state")["total_revenue"].sum().sort_values(ascending=False)
-                label = [t.uang(v) for v in per_state.values]
+                label = [t.uang_ringkas(v) for v in per_state.values]
                 t.judul_grafik("Pendapatan menurut state asal tamu")
                 t.temuan(f"Tamu asal {teratas(per_state)} menghasilkan pendapatan terbesar")
             else:
@@ -484,7 +484,7 @@ def penjualan(d, info):
                                    marker_color=[t.UTAMA if v == per_state.max() else t.KONTEKS for v in per_state],
                                    text=label, textposition="outside", cliponaxis=False, textfont_color=t.TEKS,
                                    hovertemplate="%{x}: %{y:,.0f}<extra></extra>"))
-            fig.update_traces(textangle=-90, textfont_size=11)
+            fig.update_traces(textangle=-40, textfont_size=11)
             fig = t.gaya(fig, 340, legenda=False)
             fig.update_layout(uniformtext_minsize=10, uniformtext_mode="show")
             fig.update_yaxes(range=[0, per_state.max() * 1.35], showticklabels=False)
