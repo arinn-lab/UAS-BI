@@ -45,10 +45,11 @@ CSS = f"""
 @font-face {{ font-family: 'Plus Jakarta Sans'; src: url('app/static/jakarta.woff2') format('woff2');
               font-weight: 200 800; font-display: swap; }}
 html, body, .stApp, .stApp p, .stApp li, .stApp input, .stApp button, .stApp label {{ font-family: {HURUF}; }}
-.stApp {{ color: {TEKS}; background: {LATAR}; isolation: isolate; }}
+.stApp {{ color: {TEKS}; background: linear-gradient(135deg, #E9E1F7 0%, #F6E3EC 48%, #FAF3E6 100%) fixed; isolation: isolate; }}
 .stApp::before {{ content: ""; position: fixed; inset: -20%; pointer-events: none; z-index: -1;
-      background: radial-gradient(30rem 24rem at 30% 30%, rgba(190,160,235,.35), transparent 70%),
-                  radial-gradient(28rem 22rem at 75% 65%, rgba(250,190,210,.30), transparent 70%);
+      background: radial-gradient(34rem 28rem at 22% 18%, rgba(196,170,240,.55), transparent 70%),
+                  radial-gradient(30rem 26rem at 82% 30%, rgba(250,196,218,.50), transparent 70%),
+                  radial-gradient(36rem 28rem at 55% 92%, rgba(255,232,200,.60), transparent 70%);
       animation: hanyut 28s ease-in-out infinite alternate; }}
 @keyframes hanyut {{ from {{ transform: translate(-3%, -2%); }} to {{ transform: translate(4%, 3%); }} }}
 @keyframes muncul {{ from {{ opacity: 0; transform: translateY(14px); }} to {{ opacity: 1; transform: none; }} }}
@@ -69,7 +70,7 @@ div[data-testid="stMainBlockContainer"] > div > div[data-testid="stVerticalBlock
 /* sidebar */
 section[data-testid="stSidebar"] {{ background: transparent; border: none; }}
 section[data-testid="stSidebar"] > div:first-child {{ margin: 16px; width: calc(100% - 32px); height: calc(100% - 32px);
-      border-radius: 26px; background: rgba(255,255,255,.42); backdrop-filter: blur(26px) saturate(150%);
+      border-radius: 26px; background: linear-gradient(170deg, rgba(237,228,250,.72) 0%, rgba(251,245,234,.62) 100%); backdrop-filter: blur(26px) saturate(150%);
       -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(255,255,255,.7);
       box-shadow: 0 20px 50px -30px rgba(40,20,70,.5); }}
 div[data-testid="stSidebarNav"] header, div[data-testid="stNavSectionHeader"] {{ font-size: .68rem !important;
@@ -109,13 +110,13 @@ div[data-testid="stMarkdownContainer"]:has(> .komponen) {{ margin-bottom: 0; }}
 .stApp div[data-testid="stTabs"] div[data-baseweb="tab-border"] {{ display: none; }}
 
 /* bagian */
-div[class*="st-key-bagian"] {{ background: rgba(255,255,255,.78); backdrop-filter: blur(24px) saturate(140%);
+div[class*="st-key-bagian"] {{ background: linear-gradient(160deg, rgba(255,255,255,.88) 55%, rgba(251,243,230,.85) 100%); backdrop-filter: blur(24px) saturate(140%);
       -webkit-backdrop-filter: blur(24px) saturate(140%); border: 1px solid rgba(255,255,255,.85);
       border-radius: 24px; padding: 22px 26px 16px 26px; gap: .8rem; box-shadow: 0 18px 44px -30px rgba(40,20,70,.45); }}
-div[class*="st-key-atas"] {{ background: rgba(255,255,255,.42); backdrop-filter: blur(26px) saturate(150%);
+div[class*="st-key-atas"] {{ background: linear-gradient(100deg, rgba(237,228,250,.7) 0%, rgba(251,245,234,.6) 100%); backdrop-filter: blur(26px) saturate(150%);
       -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(255,255,255,.7);
       border-radius: 999px; padding: 10px 14px 10px 26px; box-shadow: 0 16px 40px -28px rgba(40,20,70,.5); }}
-.kaca {{ background: rgba(255,255,255,.45); backdrop-filter: blur(26px) saturate(150%);
+.kaca {{ background: linear-gradient(150deg, rgba(237,228,250,.78) 0%, rgba(251,245,234,.72) 100%); backdrop-filter: blur(26px) saturate(150%);
       -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(255,255,255,.75) !important; }}
 .sorot-denyut {{ animation: denyut 1.6s ease-in-out .8s 2; }}
 div[class*="st-key-bagian"] div[data-testid="stVerticalBlockBorderWrapper"] {{ border: none; }}
@@ -200,9 +201,6 @@ _urut = {"bagian": 0}
 
 def atur_aksen(halaman):
     _urut["bagian"] = 0
-    st.markdown(f"<style>.stApp {{ background: linear-gradient(rgba(238,237,241,.35), rgba(238,237,241,.35)), "
-                f"url('app/static/latar_{halaman}.jpg') center / cover fixed, {LATAR}; }}</style>",
-                unsafe_allow_html=True)
 
 
 # bar atas
@@ -232,7 +230,7 @@ def ringkasan_atas(label, nilai, status, judul, aksen, kalimat, chip, untuk, men
     html(
         '<div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-[minmax(0,15rem)_minmax(0,1fr)] tw-items-center tw-gap-8 '
         'kaca muncul tw-rounded-[26px] tw-border tw-border-solid tw-px-8 tw-py-7" '
-        'style="background:linear-gradient(110deg,rgba(255,255,255,.55) 0%,rgba(241,230,243,.5) 60%,rgba(235,211,232,.55) 100%)">'
+        'style="background:linear-gradient(115deg,rgba(226,210,248,.8) 0%,rgba(244,226,240,.72) 55%,rgba(252,240,222,.8) 100%)">'
         f'<div><div class="tw-text-[0.88rem] tw-font-semibold tw-text-tinta-lemah">{label}</div>'
         f'<div class="tw-mt-1 tw-text-[2.6rem] tw-font-extrabold tw-leading-none tw-tracking-tight tw-tabular-nums '
         f'{warna_nilai}">{nilai}</div>{status_html}</div>'
