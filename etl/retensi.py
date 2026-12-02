@@ -1,13 +1,3 @@
-"""
-retensi.py
-Kebijakan retensi dari tabel Storage UTS:
-  stg    : data mentah 90 hari (arsip file sumber permanen di object storage)
-  audit  : 24 bulan
-  dw     : permanen (tidak dihapus)
-  mart   : view, dibangun ulang tiap refresh
-  backup : 30 hari (diatur di backup.py)
-Dijalankan harian setelah backup.
-"""
 from datetime import datetime
 
 from sqlalchemy import inspect, text

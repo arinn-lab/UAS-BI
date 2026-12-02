@@ -1,13 +1,3 @@
-"""
-run_transform.py
-Menjalankan tahap setelah extract saja. Staging dipakai dari extract terakhir.
-
-    python etl/run_transform.py            semua tahap
-    python etl/run_transform.py validasi   transform dan validasi saja
-    python etl/run_transform.py dim        load dimensi saja
-    python etl/run_transform.py fakta      load ketiga fakta saja
-    python etl/run_transform.py mart       refresh data mart + validasi
-"""
 import sys
 import uuid
 from datetime import datetime

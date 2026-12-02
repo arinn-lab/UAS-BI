@@ -1,18 +1,3 @@
-"""
-transform_validate.py
-Tahap "Transform dan validasi" (jadwal UTS 04:30, setelah seluruh extract).
-
-Menjalankan aturan kualitas data UTS pada staging SEBELUM data dimuat ke DWH:
-  - baris yang melanggar aturan ditahan di stg.stg_rejected beserta alasannya
-    (T01, T02, T05, T12, T19, T21 dan aturan kelengkapan kunci)
-  - hasil tiap pengecekan dicatat di audit.data_quality_log
-  - kalau baris ditolak > 1% dari total pada salah satu sumber, tahap ini
-    gagal dengan DataQualityError: load fakta tidak dijalankan dan data lama
-    di DWH tetap dipakai (tabel Error Handling UTS)
-
-Aturan CTE di bawah juga dipakai tahap load, supaya baris yang dimuat persis
-baris yang lolos validasi.
-"""
 from datetime import datetime
 
 from sqlalchemy import text
@@ -21,8 +6,6 @@ import config
 
 logger = config.get_logger()
 
-# ---------------- booking ----------------
-# Rentang tanggal sama dengan Dim_Date (1 Jan 2025 - 31 Des 2026)
 BOOKING_CHK_CTE = """
 WITH b AS (
     SELECT s.*,
@@ -53,7 +36,6 @@ chk AS (
 )
 """
 
-# ---------------- calendar (dipakai 2025-2026, aturan T11) ----------------
 CALENDAR_CHK_CTE = """
 WITH chk AS (
     SELECT c.*,
@@ -69,8 +51,6 @@ WITH chk AS (
 )
 """
 
-# ---------------- ridestats (aturan T16-T19) ----------------
-# all_time bukan tahun, jadi tidak ikut (tetap tersimpan di staging)
 RIDESTATS_CHK_CTE = """
 WITH piv AS (
     SELECT CAST(s."year" AS text) AS yr, s.park_id, s.ride_id,
@@ -115,8 +95,6 @@ CHECKS = {
 
 
 def validate_staging(engine, run_id):
-    """Jalankan semua aturan validasi. Return ringkasan per sumber.
-    Lempar config.DataQualityError kalau ambang 1% terlampaui."""
     started = datetime.now()
     step = "transform_validasi"
     summary, melanggar = {}, []
@@ -153,7 +131,6 @@ def validate_staging(engine, run_id):
                 if lewat:
                     melanggar.append(f"{source} {rejected}/{total} ({rasio:.2%})")
 
-            # pemantauan promo (T06): tidak ditolak, hanya ditandai
             promo_total = conn.execute(text(
                 "SELECT COUNT(*) FROM stg.stg_booking "
                 "WHERE TRIM(\"Promotion\") = 'Florida Resident'")).scalar()

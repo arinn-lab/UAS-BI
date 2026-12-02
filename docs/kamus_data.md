@@ -10,7 +10,7 @@ dan ridestats adalah dataset eksternal (Queue-Times via Kaggle).
 |---|---|---|---|
 | `stg` | `stg_booking`, `stg_calendar`, `stg_ridestats`, `stg_rejected` (data mentah + `source_file`, `extracted_at`) | 90 hari; arsip file sumber permanen di MinIO (`vistaland-raw`) | engineer, admin |
 | `dw` | 9 dimensi + 3 fakta (galaxy schema) | permanen | engineer (tulis), analyst (baca), admin |
-| `mart` | 3 view untuk dashboard | dibangun ulang tiap refresh | viewer, analyst (baca), engineer (buat), admin |
+| `mart` | 4 view untuk dashboard | dibangun ulang tiap refresh | viewer, analyst (baca), engineer (buat), admin |
 | `audit` | `etl_log`, `data_quality_log` | 24 bulan | engineer, admin |
 
 ## 2. Tabel fakta
@@ -38,7 +38,7 @@ Setiap fakta menyimpan `source_file` dan `load_ts` untuk data lineage.
 | `dim_day_condition` | `day_condition_key`, `is_rainy`, `has_special_event`, `has_early_entry`, `has_extended_evening` | junk dimension | kombinasi unik di calendar |
 
 Alias park: Magic Kingdom → Vista Kingdom, Epcot → Vista Discovery, Hollywood Studios → Vista Studios,
-Animal Kingdom → Vista Wildlands. Season: Des–Feb Winter, Mar–Mei Spring, Jun–Agu Summer, Sep–Nov Fall.
+Animal Kingdom → Vista Wildlands. Season: Desember sampai Februari Winter, Maret sampai Mei Spring, Juni sampai Agustus Summer, September sampai November Fall.
 
 ## 4. View data mart
 
@@ -57,10 +57,10 @@ Animal Kingdom → Vista Wildlands. Season: Des–Feb Winter, Mar–Mei Spring, 
 | Average Revenue per Booking | `SUM(total_revenue) / COUNT(booking_id)` | `v_sales_revenue` | segmen, resort category, bulan |
 | Revenue Mix | `SUM(ticket_revenue) / SUM(total_revenue)`, begitu juga hotel dan add-on | `v_sales_revenue` | paket, channel, musim |
 | Promo Validity Rate | booking berpromo dengan `promo_valid_flag = 1` / seluruh booking berpromo | `v_sales_revenue` | promo, state pelanggan |
-| Average Crowd Level | `AVG(crowd_level_pct)` (indeks 0–100, bukan jumlah pengunjung) | `v_park_operations` | park, bulan, hari, kondisi hari |
+| Average Crowd Level | `AVG(crowd_level_pct)` (indeks 0 sampai 100, bukan jumlah pengunjung) | `v_park_operations` | park, bulan, hari, kondisi hari |
 | Operating Minutes | `AVG(operating_minutes_observed)` (tanpa data imputasi) | `v_park_operations` | park, bulan |
 | Average & Max Wait Time | `AVG(avg_wait_minutes)`, `MAX(max_wait_minutes)` | `v_wait_time` | park, wahana, tahun |
-| Rainy-Day Crowd Difference | `AVG(crowd)` hari hujan − `AVG(crowd)` hari tidak hujan | `v_park_operations` | park, kondisi hari |
+| Rainy-Day Crowd Difference | `AVG(crowd)` hari hujan dikurangi `AVG(crowd)` hari tidak hujan | `v_park_operations` | park, kondisi hari |
 
 ## 6. Aturan kualitas data
 
@@ -68,8 +68,8 @@ Animal Kingdom → Vista Wildlands. Season: Des–Feb Winter, Mar–Mei Spring, 
 |---|---|---|---|
 | Kelengkapan | BookingID, tanggal, park_id tidak kosong | 100% | tolak ke `stg_rejected` |
 | Keunikan | BookingID unik; (park_id, date) unik | 0 duplikat | pakai versi terbaru, catat |
-| Validitas | crowd 0–100; max_wait ≥ avg_wait; ArrivalDate ≥ PurchaseDate | 0 pelanggaran | tolak baris |
-| Konsistensi | TotalRevenue = Ticket + Hotel + Addon; semua FK ada | 0 selisih | tolak / lookup FK gagal → `stg_rejected` |
+| Validitas | crowd 0 sampai 100; max_wait ≥ avg_wait; ArrivalDate ≥ PurchaseDate | 0 pelanggaran | tolak baris |
+| Konsistensi | TotalRevenue = Ticket + Hotel + Addon; semua FK ada | 0 selisih | tolak, lookup FK yang gagal masuk ke `stg_rejected` |
 | Ambang penolakan | baris ditolak per sumber | maks 1% | load fakta dihentikan, email darurat |
 | Ketepatan | promo Florida Resident hanya untuk pelanggan FL | dipantau | `promo_valid_flag = 0`, laporan ke Marketing |
 | Ketepatan waktu | data mart siap sebelum 06:00 (Orlando) | setiap hari | email ke Data Engineer |

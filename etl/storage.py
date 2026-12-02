@@ -1,12 +1,3 @@
-"""
-storage.py
-Object storage (MinIO, kompatibel S3) untuk:
-  - arsip file sumber asli (permanen) -> staging bisa dibangun ulang dari awal
-  - salinan backup database (terpisah dari database utama, retensi 30 hari)
-
-Pada rancangan UTS, object storage berada di cloud. Di lingkungan
-pengembangan/uji, MinIO berjalan sebagai container di docker-compose.
-"""
 import hashlib
 import os
 from datetime import datetime, timedelta, timezone
@@ -16,7 +7,6 @@ BACKUP_BUCKET = os.getenv("MINIO_BACKUP_BUCKET", "vistaland-backup")
 
 
 def get_client():
-    """Client MinIO, atau None kalau MinIO tidak dikonfigurasi."""
     endpoint = os.getenv("MINIO_ENDPOINT")
     user = os.getenv("MINIO_ROOT_USER")
     password = os.getenv("MINIO_ROOT_PASSWORD")
@@ -41,9 +31,6 @@ def sha256_file(path):
 
 
 def archive_source_file(path, source_name):
-    """Arsipkan file sumber. Nama objek memakai hash isi file, jadi file yang
-    sama tidak diunggah dua kali. Return nama objek, atau None kalau MinIO
-    tidak dikonfigurasi."""
     client = get_client()
     if client is None:
         return None
@@ -52,7 +39,7 @@ def archive_source_file(path, source_name):
     obj = f"{source_name}/{digest}_{path.name}"
     try:
         client.stat_object(RAW_BUCKET, obj)
-        return obj                       # sudah pernah diarsipkan
+        return obj
     except Exception:
         pass
     client.fput_object(RAW_BUCKET, obj, str(path))
@@ -69,7 +56,6 @@ def upload_backup(path):
 
 
 def delete_old_backups(days):
-    """Hapus objek backup yang lebih tua dari `days` hari. Return jumlahnya."""
     client = get_client()
     if client is None or not client.bucket_exists(BACKUP_BUCKET):
         return 0

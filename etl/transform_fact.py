@@ -1,13 +1,3 @@
-"""
-transform_fact.py
-Load fakta operasional park (jadwal UTS 05:15, setelah load dimensi):
-  dw.fact_crowd_daily  (1 baris = 1 park per hari)
-  dw.fact_wait_time    (1 baris = 1 wahana per park per tahun)
-
-Hanya baris yang lolos tahap transform_validasi yang dimuat. Baris valid yang
-gagal lookup foreign key ditahan di stg.stg_rejected (aturan T21).
-Load bersifat idempoten (upsert per kunci fakta), dalam satu transaksi per tabel.
-"""
 from datetime import datetime
 
 from sqlalchemy import text
@@ -17,9 +7,6 @@ from transform_validate import CALENDAR_CHK_CTE, RIDESTATS_CHK_CTE
 
 logger = config.get_logger()
 
-# ---------- fact_crowd_daily ----------
-# T13: operating_minutes kosong diisi median park yang sama, pada hari dalam
-# minggu yang sama, tahun yang sama; ditandai is_minutes_imputed = 1
 CROWD_LOAD = CALENDAR_CHK_CTE + """
 , cal AS (
     SELECT chk.*, CAST(chk."date" AS date) AS dt
@@ -65,7 +52,6 @@ ON CONFLICT (date_key, park_key) DO UPDATE SET
     load_ts = now()
 """
 
-# baris valid yang tidak masuk fakta karena lookup dimensi gagal (T21)
 CROWD_FK_REJECT = CALENDAR_CHK_CTE + """
 INSERT INTO stg.stg_rejected (run_id, source_name, record_key, reason)
 SELECT :run_id, 'calendar',
@@ -81,8 +67,6 @@ WHERE chk.reason IS NULL
         AND p.source_park_id = chk.park_id)
 """
 
-# ---------- fact_wait_time ----------
-# T18: pivot metric long -> wide (sudah di RIDESTATS_CHK_CTE); T19: max >= avg
 WAIT_LOAD = RIDESTATS_CHK_CTE + """
 INSERT INTO dw.fact_wait_time
     (year_key, park_key, ride_key, avg_wait_minutes, max_wait_minutes, source_file)
@@ -117,7 +101,6 @@ WHERE chk.reason IS NULL
         AND r.ride_id = chk.ride_id)
 """
 
-# (tabel, sumber, sql load, sql reject FK, cte untuk hitung sumber)
 FACT_STEPS = [
     ("fact_crowd_daily", "calendar", CROWD_LOAD, CROWD_FK_REJECT, CALENDAR_CHK_CTE),
     ("fact_wait_time", "ridestats", WAIT_LOAD, WAIT_FK_REJECT, RIDESTATS_CHK_CTE),

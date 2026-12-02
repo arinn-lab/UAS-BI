@@ -1,17 +1,3 @@
-"""
-extract.py
-Tahap Extract: baca file sumber apa adanya lalu simpan ke schema stg.
-Belum ada pembersihan di sini (nilai sumber tidak diubah). Tiap baris ditambah
-kolom source_file dan extracted_at supaya asal datanya bisa dilacak.
-
-Mode extract mengikuti rancangan UTS:
-  booking   : full load awal; selanjutnya incremental (hanya BookingID baru)
-  calendar  : full load awal; selanjutnya upsert per (park_id, date)
-  ridestats : full load awal; selanjutnya upsert per (year, park_id, ride_id, metric)
-
-Sebelum dimuat, file sumber asli diarsipkan ke object storage (MinIO) supaya
-staging bisa dibangun ulang dari awal kalau diperlukan.
-"""
 from datetime import datetime
 
 import pandas as pd
@@ -24,7 +10,6 @@ logger = config.get_logger()
 
 META_COLS = ("source_file", "extracted_at")
 
-# nama sumber: file, jenis file, tabel staging, mode, kolom kunci
 SOURCES = {
     "booking": {
         "path": config.BOOKING_FILE, "kind": "excel", "table": "stg_booking",
@@ -42,7 +27,6 @@ SOURCES = {
 
 
 def q(col):
-    """Kutip nama kolom (nama kolom sumber memakai huruf besar)."""
     return '"' + col.replace('"', '""') + '"'
 
 
@@ -51,7 +35,6 @@ def read_source(path, kind):
         raise FileNotFoundError(f"File sumber tidak ditemukan: {path}")
     if kind == "excel":
         return pd.read_excel(path)
-    # year di ridestats berisi angka dan 'all_time', jadi dibaca sebagai teks
     return pd.read_csv(path, dtype={"year": str})
 
 
@@ -60,7 +43,6 @@ def _scalar(conn, sql, params=None):
 
 
 def extract_source(engine, run_id, name):
-    """Extract satu sumber ke staging. Return ringkasan dict."""
     src = SOURCES[name]
     path, table, keys = src["path"], src["table"], src["keys"]
     load_table = f"{table}_load"
@@ -72,11 +54,10 @@ def extract_source(engine, run_id, name):
         rows_in = len(df)
         data_cols = [c for c in df.columns if c not in META_COLS]
 
-        # arsip file asli ke object storage (gagal arsip tidak menghentikan ETL)
         try:
             arsip = storage.archive_source_file(path, name)
             info_arsip = f"arsip={arsip}" if arsip else "arsip=MinIO tidak dikonfigurasi"
-        except Exception as exc:              # noqa: BLE001
+        except Exception as exc:
             info_arsip = f"arsip GAGAL: {exc}"
             logger.warning("%s | arsip ke object storage gagal: %s", step, exc)
 
@@ -87,7 +68,6 @@ def extract_source(engine, run_id, name):
         key_list = ", ".join(q(k) for k in keys)
         join_keys = " AND ".join(f"s.{q(k)} = l.{q(k)}" for k in keys)
 
-        # 1. tulis isi file ke tabel bantu stg.<table>_load
         df.to_sql(load_table, engine, schema="stg", if_exists="replace",
                   index=False, chunksize=1000)
 
@@ -95,7 +75,6 @@ def extract_source(engine, run_id, name):
 
         with engine.begin() as conn:
             if first_load:
-                # full load awal: struktur staging mengikuti file sumber
                 conn.execute(text(
                     f"CREATE TABLE stg.{table} AS "
                     f"SELECT {col_list} FROM stg.{load_table} WITH NO DATA"))
@@ -106,7 +85,6 @@ def extract_source(engine, run_id, name):
                     conn.execute(text(
                         f"CREATE INDEX ix_{table}_key ON stg.{table} ({key_list})"))
 
-            # duplikat kunci di dalam file sumber (dicatat untuk Data Steward)
             dup_in_file = _scalar(conn, (
                 f"SELECT COUNT(*) - COUNT(DISTINCT ({key_list})) "
                 f"FROM stg.{load_table}"))
@@ -117,7 +95,6 @@ def extract_source(engine, run_id, name):
                 f"(SELECT 1 FROM stg.{table} s WHERE {join_keys})"))
 
             if src["mode"] == "incremental":
-                # hanya baris dengan BookingID yang belum ada di staging
                 changed = 0
                 conn.execute(text(
                     f"INSERT INTO stg.{table} ({col_list}) "
@@ -139,7 +116,6 @@ def extract_source(engine, run_id, name):
                     f"FROM stg.{load_table} ORDER BY {key_list} "
                     f"ON CONFLICT ({key_list}) DO UPDATE SET {set_list}"))
 
-            # semua kunci di file harus ada di staging
             missing = _scalar(conn, (
                 f"SELECT COUNT(*) FROM (SELECT DISTINCT {key_list} "
                 f"FROM stg.{load_table}) l WHERE NOT EXISTS "
@@ -171,7 +147,6 @@ def extract_source(engine, run_id, name):
 
 
 def extract_to_staging(engine, run_id):
-    """Extract ketiga sumber (dipakai run manual)."""
     return {name: extract_source(engine, run_id, name) for name in SOURCES}
 
 

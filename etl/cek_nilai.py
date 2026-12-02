@@ -1,8 +1,3 @@
-"""
-cek_nilai.py
-Skrip bantu untuk melihat nilai asli di staging sebelum menulis transform
-(misalnya isi kolom Yes/No atau tipe flag). Tidak dipakai di pipeline.
-"""
 import pandas as pd
 
 import config

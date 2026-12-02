@@ -1,13 +1,3 @@
-"""
-run_etl.py
-Menjalankan seluruh pipeline secara berurutan tanpa menunggu jadwal
-(dipakai untuk run pertama, demo, atau mengejar data setelah pemulihan):
-    python etl/run_etl.py
-
-Urutan sama dengan jadwal Airflow di UTS:
-extract booking, calendar, ridestats -> transform dan validasi -> load dimensi
--> load fakta -> refresh data mart -> validasi source vs mart.
-"""
 import sys
 import uuid
 from datetime import datetime

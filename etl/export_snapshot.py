@@ -1,20 +1,3 @@
-"""
-export_snapshot.py
-Menyalin isi data mart ke folder dashboard/data supaya dashboard bisa
-di-deploy ke Streamlit Community Cloud (server Streamlit tidak bisa
-menjangkau PostgreSQL yang berjalan di Docker laptop).
-
-Pembacaan dilakukan dengan akun vl_viewer, jadi isi salinan sama persis
-dengan yang boleh dilihat dashboard. File yang dihasilkan:
-    dashboard/data/sales_revenue.csv.gz
-    dashboard/data/park_operations.csv.gz
-    dashboard/data/wait_time.csv.gz
-    dashboard/data/status.json
-
-Dijalankan otomatis oleh Airflow (task ekspor_snapshot setelah validasi
-mart), atau manual dari folder proyek:
-    python etl/export_snapshot.py
-"""
 import gzip
 import json
 import os
@@ -54,8 +37,6 @@ def viewer_engine():
 
 
 def _tulis_csv_gz(df, path):
-    # ditulis biasa (tanpa menyalin metadata file) supaya aman di folder
-    # bind mount Windows
     data = df.to_csv(index=False).encode("utf-8")
     with open(path, "wb") as f:
         f.write(gzip.compress(data, mtime=0))
@@ -87,7 +68,6 @@ def export_snapshot(run_id=None):
     pesan = ", ".join(f"{k}={v}" for k, v in jumlah.items())
     logger.info("ekspor_snapshot | %s | folder %s", pesan, OUT_DIR)
 
-    # audit ditulis dengan akun engineer (viewer tidak boleh menulis audit)
     if run_id:
         config.write_audit(config.get_engine(), run_id, "ekspor_snapshot",
                            "schema mart", sum(jumlah.values()), sum(jumlah.values()),

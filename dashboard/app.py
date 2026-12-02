@@ -1,13 +1,3 @@
-"""
-Dashboard BI Vistaland (Streamlit), versi 1.
-
-Jalankan dari folder proyek:
-    streamlit run dashboard/app.py
-
-Di laptop, dashboard membaca data mart PostgreSQL sebagai vl_viewer
-(password dari file .env). Di Streamlit Community Cloud, dashboard
-membaca salinan data mart di dashboard/data. Lihat sumber_data.py.
-"""
 from functools import partial
 from pathlib import Path
 
@@ -17,11 +7,13 @@ import halaman
 import tampilan as t
 from sumber_data import muat_data
 
+# halaman
 ASET = Path(__file__).resolve().parent / "aset"
 st.set_page_config(page_title="Dashboard Vistaland", page_icon=str(ASET / "ikon.png"), layout="wide")
 t.pasang_css()
 st.logo(str(ASET / "logo.png"), size="large", icon_image=str(ASET / "ikon.png"))
 
+# data
 try:
     data, info = muat_data()
 except Exception as exc:
@@ -33,6 +25,7 @@ except Exception as exc:
     st.stop()
 
 
+# navigasi
 def hal(fungsi, judul, ikon, url, default=False):
     return st.Page(partial(fungsi, data, info), title=judul, icon=ikon,
                    url_path=url, default=default)
@@ -51,8 +44,7 @@ nav = st.navigation({
 
 nav.run()
 
-# identitas organisasi selalu di bagian bawah sidebar, setelah filter halaman
+# sidebar
 with st.sidebar:
     st.divider()
-    diperbarui = t.waktu_orlando(info.get("mart_diperbarui"))
-    t.kartu_organisasi(diperbarui, info.get("catatan") or "")
+    t.kartu_organisasi()

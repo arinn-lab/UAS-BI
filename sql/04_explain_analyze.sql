@@ -1,16 +1,3 @@
--- 04_explain_analyze.sql
--- Uji performa query dashboard (rancangan Storage UTS: "Validasi manfaat
--- indeks dengan EXPLAIN ANALYZE pada query yang mewakili dashboard").
---
--- Jalankan (sebagai analyst atau admin):
---   PowerShell: Get-Content sql\04_explain_analyze.sql | docker exec -i vistaland_db psql -U vistaland -d vistaland_dwh
---
--- Setiap query dijalankan dua kali: (A) indeks dimatikan sementara untuk sesi
--- ini saja, (B) indeks dipakai normal. Bandingkan "Execution Time".
--- Catatan: dengan volume prototipe (< 10 ribu baris fakta) planner bisa saja
--- tetap memilih Seq Scan karena lebih murah; itu hasil yang wajar dan justru
--- menjadi dasar keputusan UTS bahwa partisi belum diperlukan.
-
 \echo '===== Q1: revenue per bulan & channel tahun 2025 (tab Penjualan) ====='
 SET enable_indexscan = off; SET enable_bitmapscan = off;
 \echo '--- (A) tanpa indeks'

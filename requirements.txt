@@ -1,4 +1,3 @@
-# dipakai untuk menjalankan ETL manual dari laptop (python etl/run_etl.py)
 pandas==2.3.3
 openpyxl==3.1.5
 sqlalchemy==2.1.9

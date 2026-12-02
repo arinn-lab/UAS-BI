@@ -1,18 +1,3 @@
-"""
-transform_booking.py
-Load fakta booking (jadwal UTS 05:15, setelah load dimensi):
-  dw.fact_booking (1 baris = 1 booking; booking_id = PK, degenerate dimension)
-
-Hanya baris yang lolos tahap transform_validasi yang dimuat. Aturan yang
-diterapkan saat load:
-  T06 promo_valid_flag   = 0 kalau promo Florida Resident tapi CustomerState <> FL
-  T07 total_guests       = Adult + Child; lead_time_days = Arrival - Purchase
-  T08 CrowdLevel dan CapacityUtilization tidak dimuat (tetap di staging)
-  T09 Month dan Season tidak dimuat (diambil dari Dim_Date)
-  T10 trim teks dan standardisasi Yes/No
-  T21 baris valid yang gagal lookup foreign key ditahan di stg_rejected
-Load idempoten: upsert berdasarkan booking_id, dalam satu transaksi.
-"""
 from datetime import datetime
 
 from sqlalchemy import text
@@ -93,7 +78,6 @@ ON CONFLICT (booking_id) DO UPDATE SET
     load_ts = now()
 """
 
-# T21: baris lolos validasi tetapi tidak masuk fakta = lookup dimensi gagal
 FK_REJECT = BOOKING_CHK_CTE + """
 INSERT INTO stg.stg_rejected (run_id, source_name, record_key, reason)
 SELECT :run_id, 'booking', TRIM(c."BookingID"),
@@ -126,13 +110,11 @@ def load_booking(engine, run_id):
                                  "WHERE source_name = 'booking'")
             unaccounted = rows_in - rows_out - rejected
 
-            # cek 1: semua baris staging harus dimuat atau ditolak
             config.write_dq(conn, run_id, "rekonsiliasi jumlah baris", "dw.fact_booking",
                             rows_in, unaccounted,
                             f"staging={rows_in}, dimuat={rows_out}, ditolak={rejected}, "
                             f"tidak terhitung={unaccounted}")
 
-            # cek 2: total revenue baris valid di staging vs DWH
             rev_stg = one(conn, BOOKING_CHK_CTE +
                           'SELECT COALESCE(SUM(CAST("TotalRevenue" AS numeric)), 0) '
                           "FROM chk WHERE reason IS NULL")

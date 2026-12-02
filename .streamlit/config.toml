@@ -1,38 +1,31 @@
 [server]
-# file huruf di dashboard/static dibaca lewat alamat app/static/
 enableStaticServing = true
 
 [theme]
 base = "light"
 primaryColor = "#6A4FC0"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F3F0FA"
-textColor = "#2B2340"
-borderColor = "#E4DDF3"
+backgroundColor = "#ECEAF1"
+secondaryBackgroundColor = "#F1EDFB"
+textColor = "#1C1430"
+borderColor = "#D9D3E6"
 baseRadius = "large"
-font = "Figtree, 'Segoe UI', sans-serif"
-headingFont = "'Bricolage Grotesque', 'Segoe UI', sans-serif"
+font = "'Plus Jakarta Sans', 'Segoe UI', sans-serif"
+headingFont = "'Plus Jakarta Sans', 'Segoe UI', sans-serif"
 
 [[theme.fontFaces]]
-family = "Figtree"
-url = "app/static/figtree.woff2"
-weight = "300 900"
-
-[[theme.fontFaces]]
-family = "Bricolage Grotesque"
-url = "app/static/bricolage.woff2"
+family = "Plus Jakarta Sans"
+url = "app/static/jakarta.woff2"
 weight = "200 800"
 
 [theme.sidebar]
-backgroundColor = "#F7F4FE"
-secondaryBackgroundColor = "#ECE6FA"
-textColor = "#2B2340"
+backgroundColor = "#ECEAF1"
+secondaryBackgroundColor = "#F1EDFB"
+textColor = "#1C1430"
 primaryColor = "#6A4FC0"
-borderColor = "#D6CCF2"
+borderColor = "#E4E0EC"
 
 [browser]
 gatherUsageStats = false
 
 [client]
-# sembunyikan tombol Deploy dan menu pengembang supaya tidak menutupi isi halaman
 toolbarMode = "viewer"

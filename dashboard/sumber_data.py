@@ -1,20 +1,3 @@
-"""
-sumber_data.py
-Mengambil data mart untuk dashboard dari salah satu dari dua sumber:
-
-1. PostgreSQL (mode "langsung"): dashboard login sebagai vl_viewer yang
-   hanya boleh membaca schema mart. Dipakai saat dijalankan di laptop
-   bersama Docker.
-2. Salinan data mart (mode "salinan"): file di dashboard/data hasil
-   etl/export_snapshot.py. Dipakai saat dashboard di-deploy ke Streamlit
-   Community Cloud, karena server Streamlit tidak bisa menjangkau database
-   di laptop.
-
-Pemilihan mode:
-- DASHBOARD_MODE=db atau DASHBOARD_MODE=snapshot memaksa salah satu mode.
-- Kalau tidak diisi: coba PostgreSQL dulu bila password viewer tersedia,
-  kalau gagal atau tidak ada password, pakai salinan.
-"""
 import json
 import os
 from pathlib import Path
@@ -44,6 +27,7 @@ FILES = {
 }
 
 
+# koneksi postgresql
 def _engine():
     from sqlalchemy import create_engine
     from sqlalchemy.engine import URL
@@ -87,6 +71,7 @@ def _dari_db():
     return _rapikan(d), info
 
 
+# salinan data mart
 def _dari_salinan():
     d = {k: pd.read_csv(DATA_DIR / f) for k, f in FILES.items()}
     meta = json.loads((DATA_DIR / "status.json").read_text(encoding="utf-8"))
@@ -101,6 +86,7 @@ def _dari_salinan():
 
 
 @st.cache_data(ttl=600, show_spinner="Memuat data mart...")
+# pemilihan sumber
 def muat_data():
     mode = os.getenv("DASHBOARD_MODE", "").lower()
     ada_password = bool(os.getenv("DASHBOARD_DB_PASSWORD") or os.getenv("VIEWER_PASSWORD"))
@@ -111,7 +97,7 @@ def muat_data():
     if ada_password:
         try:
             return _dari_db()
-        except Exception as exc:  # database mati -> pakai salinan
+        except Exception as exc:
             d, info = _dari_salinan()
             info["catatan"] = f"Database tidak bisa dihubungi ({type(exc).__name__}), memakai salinan."
             return d, info

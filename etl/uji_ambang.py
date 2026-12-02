@@ -1,19 +1,3 @@
-"""
-uji_ambang.py
-Uji aturan kualitas UTS: "baris ditolak > 1% -> load fakta dihentikan,
-data lama tetap dipakai, email darurat".
-
-    python etl/uji_ambang.py buat       siapkan file booking rusak untuk uji
-    python etl/uji_ambang.py pulihkan   kembalikan file asli + bersihkan staging
-
-'buat' menyalin file booking asli ke data/raw/_cadangan/, lalu menambahkan
-60 booking baru (TST001-TST060) yang ArrivalDate-nya lebih awal dari
-PurchaseDate. 60 dari 5.060 baris = 1,19%, di atas ambang 1%.
-Karena extract booking incremental, hanya 60 baris baru ini yang masuk staging.
-
-Jalankan di container Airflow (pandas & openpyxl sudah terpasang):
-    docker compose exec airflow python /opt/airflow/project/etl/uji_ambang.py buat
-"""
 import shutil
 import sys
 
@@ -37,7 +21,7 @@ def buat():
     rusak = df.head(JUMLAH).copy()
     rusak["BookingID"] = [f"TST{i:03d}" for i in range(1, JUMLAH + 1)]
     pdate = pd.to_datetime(rusak["PurchaseDate"])
-    rusak["ArrivalDate"] = pdate - pd.to_timedelta(5, unit="D")      # melanggar aturan
+    rusak["ArrivalDate"] = pdate - pd.to_timedelta(5, unit="D")
     pd.concat([df, rusak], ignore_index=True).to_excel(config.BOOKING_FILE, index=False)
 
     print(f"OK: {JUMLAH} baris rusak ditambahkan ke {config.BOOKING_FILE.name} "
@@ -48,8 +32,6 @@ def buat():
 
 def pulihkan():
     if CADANGAN.exists():
-        # copyfile (bukan copy2): folder Windows yang di-mount ke container
-        # tidak mengizinkan perubahan waktu file
         shutil.copyfile(CADANGAN, config.BOOKING_FILE)
         CADANGAN.unlink()
         try:

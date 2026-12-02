@@ -1,19 +1,3 @@
-"""
-backup.py
-Backup dan Disaster Recovery sesuai rancangan UTS:
-  - backup penuh harian 23:00 dengan pg_dump (format custom)      -> RPO 24 jam
-  - file backup dienkripsi (Fernet/AES) sebelum disimpan
-  - disimpan terpisah dari database utama: folder backups/ di host dan
-    object storage MinIO (bucket vistaland-backup)
-  - retensi 30 hari
-  - uji restore ke database terpisah, waktu pemulihan diukur   -> RTO 4 jam
-
-Butuh pg_dump/pg_restore versi 17 (sudah dipasang di image Airflow) dan
-environment variable BACKUP_ENCRYPTION_KEY.
-
-Uji restore manual (dari folder proyek):
-    docker compose exec airflow python /opt/airflow/project/etl/backup.py restore
-"""
 import os
 import subprocess
 import sys
@@ -54,7 +38,6 @@ def _pg_args():
 
 
 def run_backup(run_id):
-    """Buat backup terenkripsi, simpan lokal + MinIO, hapus backup > 30 hari."""
     started = datetime.now()
     engine = config.get_admin_engine()
     config.BACKUP_DIR.mkdir(parents=True, exist_ok=True)
@@ -75,11 +58,10 @@ def run_backup(run_id):
             obj = storage.upload_backup(out)
             if obj:
                 lokasi.append(f"minio://{obj}")
-        except Exception as exc:          # noqa: BLE001
+        except Exception as exc:
             logger.error("backup | upload ke MinIO gagal: %s", exc)
             lokasi.append(f"MinIO GAGAL: {exc}")
 
-        # retensi 30 hari (lokal dan MinIO)
         batas = datetime.now() - timedelta(days=config.RETENSI_BACKUP_HARI)
         hapus_lokal = 0
         for f in config.BACKUP_DIR.glob("*.dump.enc"):
@@ -88,7 +70,7 @@ def run_backup(run_id):
                 hapus_lokal += 1
         try:
             hapus_minio = storage.delete_old_backups(config.RETENSI_BACKUP_HARI)
-        except Exception as exc:          # noqa: BLE001
+        except Exception as exc:
             hapus_minio = f"gagal ({exc})"
 
         pesan = (f"backup terenkripsi {size_mb:.2f} MB -> {' ; '.join(lokasi)} | "
@@ -123,8 +105,6 @@ def _ringkasan(engine):
 
 
 def run_restore_test(run_id=None, target_db="vistaland_restore_test", backup_file=None):
-    """Pulihkan backup terbaru ke database terpisah, ukur waktunya (RTO),
-    lalu cocokkan jumlah baris fakta dan total revenue dengan database utama."""
     if target_db == config.DB_NAME:
         raise ValueError("Uji restore tidak boleh menimpa database utama.")
     run_id = run_id or str(uuid.uuid4())
@@ -135,14 +115,13 @@ def run_restore_test(run_id=None, target_db="vistaland_restore_test", backup_fil
     try:
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            # 1. ambil file backup: dari argumen, MinIO, atau folder lokal
             if backup_file:
                 enc, asal = Path(backup_file), "file"
             else:
                 name = None
                 try:
                     name = storage.latest_backup_name()
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     logger.warning("restore | MinIO tidak bisa dibaca: %s", exc)
                 if name:
                     enc = storage.download_backup(name, tmp / name)
@@ -156,19 +135,16 @@ def run_restore_test(run_id=None, target_db="vistaland_restore_test", backup_fil
             dump = tmp / "db.dump"
             dump.write_bytes(_fernet().decrypt(Path(enc).read_bytes()))
 
-            # 2. buat database tujuan yang bersih
             with admin.connect().execution_options(isolation_level="AUTOCOMMIT") as conn:
                 conn.execute(text(f'DROP DATABASE IF EXISTS "{target_db}" WITH (FORCE)'))
                 conn.execute(text(f'CREATE DATABASE "{target_db}"'))
 
-            # 3. restore
             subprocess.run(["pg_restore", *_pg_args(), "-d", target_db, "--no-owner",
                             "--exit-on-error", str(dump)],
                            check=True, env=_pg_env(), capture_output=True, text=True)
 
         durasi = time.monotonic() - t0
 
-        # 4. verifikasi isi hasil restore vs database utama
         utama = _ringkasan(admin)
         pulih = _ringkasan(config.get_admin_engine(target_db))
         cocok = tuple(utama) == tuple(pulih)

@@ -1,15 +1,3 @@
-"""
-transform_dim.py
-Load dimensi (jadwal UTS 05:00, setelah transform dan validasi sukses).
-Isi 9 tabel dimensi di schema dw dari staging, sesuai urutan Load Process UTS:
-  1. Dim_Date            generate kalender 2025-2026; is_holiday dari calendar
-  2. Dim_Year, Dim_Park  seed (2 tahun, 4 park dengan alias Vistaland)
-  3. Dim_Customer, Dim_Package, Dim_Channel_Promo, Dim_Event
-                         kombinasi unik dari booking (SCD Type 1)
-  4. Dim_Day_Condition   kombinasi unik penanda hari dari calendar
-  5. Dim_Ride            SCD Type 1, satu baris per ride_id
-Aman dijalankan berulang karena memakai ON CONFLICT.
-"""
 from datetime import datetime
 
 from sqlalchemy import text
@@ -18,9 +6,6 @@ import config
 
 logger = config.get_logger()
 
-# alias nama park Vistaland (tabel alias pada rancangan UTS).
-# park_name = label presentasi; source_park_name dan source_park_id tetap
-# disimpan supaya data bisa ditelusuri ke sumber.
 PARK_ALIAS = {
     "Magic Kingdom": "Vista Kingdom",
     "Epcot": "Vista Discovery",
@@ -30,7 +15,6 @@ PARK_ALIAS = {
 _alias_case = " ".join(f"WHEN '{src}' THEN '{alias}'" for src, alias in PARK_ALIAS.items())
 
 DIM_STEPS = [
-    # SCD Type 0: kalender statis; season mengikuti pembagian musim pada sumber
     ("dim_date", """
         INSERT INTO dw.dim_date
             (date_key, full_date, day, month, month_name, quarter,
@@ -70,7 +54,6 @@ DIM_STEPS = [
         ON CONFLICT (year_key) DO NOTHING
     """),
 
-    # seed 4 park + pemetaan alias; SCD Type 1 (nama ditimpa kalau berubah)
     ("dim_park", f"""
         INSERT INTO dw.dim_park (source_park_id, park_name, source_park_name)
         SELECT park_id,
@@ -115,7 +98,6 @@ DIM_STEPS = [
         ON CONFLICT DO NOTHING
     """),
 
-    # T03: Promotion kosong -> 'Tanpa Promo'
     ("dim_channel_promo", """
         INSERT INTO dw.dim_channel_promo (sales_channel, promotion)
         SELECT DISTINCT
@@ -126,7 +108,6 @@ DIM_STEPS = [
         ON CONFLICT DO NOTHING
     """),
 
-    # T04: SpecialEvent kosong -> 'Tanpa Event'
     ("dim_event", """
         INSERT INTO dw.dim_event (event_name)
         SELECT DISTINCT
@@ -135,7 +116,6 @@ DIM_STEPS = [
         ON CONFLICT (event_name) DO NOTHING
     """),
 
-    # T15: junk dimension dari kombinasi unik penanda hari di stg_calendar
     ("dim_day_condition", """
         INSERT INTO dw.dim_day_condition
             (is_rainy, has_special_event, has_early_entry, has_extended_evening)
@@ -150,7 +130,6 @@ DIM_STEPS = [
         ON CONFLICT DO NOTHING
     """),
 
-    # T20: SCD Type 1, satu baris per ride_id; status arsip = snapshot sumber
     ("dim_ride", """
         INSERT INTO dw.dim_ride (ride_id, ride_name, is_archived)
         SELECT ride_id,

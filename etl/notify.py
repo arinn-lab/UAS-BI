@@ -1,16 +1,3 @@
-"""
-notify.py
-Pengiriman email notifikasi sesuai tabel Error Handling di UTS:
-  - file sumber/proses gagal      -> Data Engineer
-  - kegagalan database            -> DBA
-  - ambang kualitas terlampaui    -> email darurat (Data Engineer + Data Steward)
-  - ringkasan harian baris ditolak -> Data Steward
-  - data tidak siap sebelum 06:00 -> Data Engineer
-
-Di lingkungan pengembangan/uji email dikirim ke Mailpit (container penangkap
-email, UI di http://localhost:8025), jadi tidak ada email yang keluar ke
-internet. Untuk produksi cukup ganti SMTP_HOST/SMTP_PORT/SMTP_USER/SMTP_PASSWORD.
-"""
 import os
 import smtplib
 from email.message import EmailMessage
@@ -29,9 +16,6 @@ PENERIMA = {
 
 
 def send_email(subject, body, to_roles):
-    """Kirim email ke satu atau beberapa peran (engineer/dba/steward).
-    Return True kalau terkirim. Kegagalan kirim email tidak menghentikan
-    pipeline; dicatat oleh pemanggil."""
     to = sorted({PENERIMA[r] for r in to_roles})
     msg = EmailMessage()
     msg["Subject"] = f"[Vistaland DWH] {subject}"

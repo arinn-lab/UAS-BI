@@ -1,9 +1,3 @@
--- 05_uji_rbac.sql
--- Bukti RBAC dan least privilege. Jalankan per user (PowerShell), contoh:
---   Get-Content sql\05_uji_rbac.sql | docker exec -i vistaland_db psql -U vl_viewer -d vistaland_dwh
--- Ganti vl_viewer dengan vl_analyst atau vl_engineer untuk membandingkan.
--- Untuk vl_viewer, query mart harus BERHASIL dan query dw/stg harus
--- DITOLAK ("permission denied").
 \set ON_ERROR_STOP off
 \echo '== user yang sedang login =='
 SELECT current_user, (SELECT string_agg(g.rolname, ', ') FROM pg_auth_members m

@@ -1,15 +1,3 @@
--- 02_mart_dan_validasi.sql
--- Data mart (view) untuk dashboard, lalu query validasi sumber vs mart.
--- Dijalankan otomatis oleh tahap refresh_mart (user vl_engineer).
--- Kalau dijalankan manual, pakai user vl_engineer atau admin.
---
--- Dua area data mart sesuai rancangan UTS:
---   Sales & Revenue   -> mart.v_sales_revenue          (Fact_Booking)
---   Park Operations   -> mart.v_park_operations         (Fact_Crowd_Daily)
---                        mart.v_wait_time               (Fact_Wait_Time)
--- Schema mart sudah dibuat oleh 01_schema.sql.
-
--- ================= MART SALES & REVENUE (1 baris = 1 booking) =================
 CREATE OR REPLACE VIEW mart.v_sales_revenue AS
 SELECT
     f.booking_id,
@@ -43,7 +31,7 @@ SELECT
     f.hotel_revenue,
     f.addon_revenue,
     f.total_revenue,
-    -- measure turunan dihitung di mart, bukan disimpan di fakta
+
     ROUND(f.total_revenue / NULLIF(f.total_guests, 0), 2)  AS revenue_per_guest,
     ROUND(f.total_revenue / NULLIF(p.ticket_days, 0), 2)   AS revenue_per_ticket_day,
     f.promo_valid_flag
@@ -55,9 +43,6 @@ JOIN dw.dim_package p ON p.package_key = f.package_key
 JOIN dw.dim_channel_promo cp ON cp.channel_promo_key = f.channel_promo_key
 JOIN dw.dim_event e ON e.event_key = f.event_key;
 
--- ================= MART PARK OPERATIONS: crowd harian (1 baris = 1 park per hari) =================
--- operating_minutes_observed hanya berisi data asli (tanpa imputasi),
--- sesuai definisi KPI Operating Minutes di UTS.
 CREATE OR REPLACE VIEW mart.v_park_operations AS
 SELECT
     d.full_date,
@@ -85,7 +70,6 @@ JOIN dw.dim_date d ON d.date_key = f.date_key
 JOIN dw.dim_park pk ON pk.park_key = f.park_key
 JOIN dw.dim_day_condition dc ON dc.day_condition_key = f.day_condition_key;
 
--- ================= MART PARK OPERATIONS: waktu tunggu (1 baris = 1 wahana per park per tahun) =================
 CREATE OR REPLACE VIEW mart.v_wait_time AS
 SELECT
     y.year_number AS year,
@@ -101,10 +85,6 @@ JOIN dw.dim_year y ON y.year_key = f.year_key
 JOIN dw.dim_park pk ON pk.park_key = f.park_key
 JOIN dw.dim_ride r ON r.ride_key = f.ride_key;
 
--- ================= STATUS DATA (untuk keterangan "data terakhir diperbarui") =================
--- Dashboard login sebagai viewer yang tidak boleh membaca schema audit.
--- View ini hanya membuka ringkasan kecil dari audit.etl_log: kapan data mart
--- terakhir berhasil diperbarui dan hasil validasi source vs mart terakhir.
 CREATE OR REPLACE VIEW mart.v_status_data AS
 SELECT
     (SELECT MAX(finished_at) FROM audit.etl_log
@@ -116,15 +96,12 @@ SELECT
       WHERE step = 'validasi_source_mart'
       ORDER BY log_id DESC LIMIT 1)                                 AS waktu_validasi;
 
--- view dimiliki role_engineer, supaya refresh berikutnya (oleh vl_engineer)
--- tetap boleh mengganti view walaupun pernah dibuat oleh admin
 ALTER VIEW mart.v_sales_revenue   OWNER TO role_engineer;
 ALTER VIEW mart.v_park_operations OWNER TO role_engineer;
 ALTER VIEW mart.v_wait_time       OWNER TO role_engineer;
 ALTER VIEW mart.v_status_data     OWNER TO role_engineer;
 GRANT SELECT ON ALL TABLES IN SCHEMA mart TO role_viewer, role_analyst;
 
--- ========== cek jumlah baris (harus 6 baris, tidak error) ==========
 SELECT 'fact_booking' AS objek, COUNT(*) AS baris FROM dw.fact_booking
 UNION ALL SELECT 'fact_crowd_daily', COUNT(*) FROM dw.fact_crowd_daily
 UNION ALL SELECT 'fact_wait_time', COUNT(*) FROM dw.fact_wait_time
@@ -132,7 +109,6 @@ UNION ALL SELECT 'mart.v_sales_revenue', COUNT(*) FROM mart.v_sales_revenue
 UNION ALL SELECT 'mart.v_park_operations', COUNT(*) FROM mart.v_park_operations
 UNION ALL SELECT 'mart.v_wait_time', COUNT(*) FROM mart.v_wait_time;
 
--- ========== validasi 1: jumlah booking dan total revenue ==========
 SELECT 'jumlah booking' AS cek,
        (SELECT COUNT(DISTINCT "BookingID") FROM stg.stg_booking) AS sumber,
        (SELECT COUNT(*) FROM mart.v_sales_revenue)               AS mart,
@@ -145,7 +121,6 @@ SELECT 'total revenue',
        (SELECT ROUND(SUM(CAST("TotalRevenue" AS numeric)), 2) FROM stg.stg_booking)
          - (SELECT ROUND(SUM(total_revenue), 2) FROM mart.v_sales_revenue);
 
--- ========== validasi 2: revenue per channel ==========
 SELECT s.channel,
        s.rev_sumber,
        m.rev_mart,
@@ -159,7 +134,6 @@ JOIN (SELECT sales_channel AS channel,
   ON m.channel = s.channel
 ORDER BY s.rev_sumber DESC;
 
--- ========== validasi 3: rata-rata crowd per park (nama sumber vs alias) ==========
 SELECT m.park_name,
        s.park_name AS source_park_name,
        s.crowd_sumber,
@@ -174,7 +148,6 @@ JOIN (SELECT park_name, source_park_name,
   ON m.source_park_name = s.park_name
 ORDER BY s.crowd_sumber DESC;
 
--- ========== validasi 4: Promo Validity Rate (KPI UTS) ==========
 SELECT promotion,
        COUNT(*)                                   AS booking,
        SUM(promo_valid_flag)                      AS valid,
