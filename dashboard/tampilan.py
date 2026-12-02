@@ -202,6 +202,9 @@ _urut = {"bagian": 0}
 
 def atur_aksen(halaman):
     _urut["bagian"] = 0
+    st.markdown(f"<style>.stApp {{ background: linear-gradient(rgba(238,237,241,.35), rgba(238,237,241,.35)), "
+                f"url('app/static/latar_{halaman}.jpg') center / cover fixed, {LATAR}; }}</style>",
+                unsafe_allow_html=True)
 
 
 # bar atas
