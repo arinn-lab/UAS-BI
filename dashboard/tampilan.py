@@ -93,7 +93,8 @@ div[data-testid="stMainBlockContainer"] > div > div[data-testid="stVerticalBlock
 *::-webkit-scrollbar-thumb {{ background: #D6D1DE; border-radius: 99px; }}
 
 /* sidebar */
-section[data-testid="stSidebar"] {{ background: transparent; border: none; min-width: 318px !important; max-width: 318px !important; }}
+section[data-testid="stSidebar"] {{ background: transparent; border: none; }}
+section[data-testid="stSidebar"][data-collapsed="false"] {{ min-width: 318px !important; max-width: 318px !important; }}
 section[data-testid="stSidebar"] > div:first-child {{ margin: 16px; width: calc(100% - 32px); height: calc(100% - 32px);
       border-radius: 26px; background: linear-gradient(170deg, rgba(237,228,250,.72) 0%, rgba(251,245,234,.62) 100%); backdrop-filter: blur(26px) saturate(150%);
       -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(107,47,160,.14);

@@ -115,23 +115,22 @@ Acuan desain dashboard ada di laporan subbab 2.12. Komponen HTML (kepala halaman
 npx tailwindcss@3 -c dashboard/tailwind/tailwind.config.js -i dashboard/tailwind/input.css -o dashboard/static/tailwind.css --minify
 ```
 
-Huruf Plus Jakarta Sans berlisensi SIL Open Font License (file lisensi ada di `dashboard/static`). Foto latar halaman berasal dari Pexels (Pexels License) dan sudah dipotong, diburamkan, serta diberi warna: Ringkasan oleh talharesitoglu (ID 37008204), Penjualan oleh isaias-espinosa (ID 14264847), Validitas Promo oleh didsss (ID 37210741), Crowd dan Kamus oleh danacetojevic1 (ID 3888315), Waktu Tunggu oleh tony-rojas (ID 30109956). Sumber logo dicantumkan di laporan.
+Huruf Plus Jakarta Sans berlisensi SIL Open Font License (file lisensi ada di `dashboard/static`). Foto latar berasal dari Pexels (Pexels License), karya talharesitoglu (ID 37008204), dan sudah dipotong, diburamkan, serta diberi warna. Sumber logo dicantumkan di laporan.
 
 ### Versi dashboard
 
-Versi 1 (yang dinilai evaluator heuristik dan responden SUS putaran 1) disimpan di branch dan tag `v1-evaluasi`. Versi 2 adalah hasil perbaikan dan ada di branch `main`. Untuk menjalankan versi 1 di laptop tanpa mengganggu versi 2:
+Folder `dashboard` berisi versi 2, yaitu hasil perbaikan dari evaluasi heuristik dan SUS putaran 1. Folder `dashboard_v1` berisi versi 1 yang dinilai evaluator heuristik dan responden SUS putaran 1, sama dengan tag `v1.0-evaluasi` di GitHub. Keduanya bisa dijalankan bersamaan:
 
 ```bash
-git worktree add ../vistaland-v1 v1-evaluasi
-cd ../vistaland-v1
-streamlit run dashboard/app.py --server.port 8502
+streamlit run dashboard/app.py
+cd dashboard_v1 && streamlit run app.py --server.port 8502
 ```
 
 ### Dashboard online
 
 Server Streamlit Community Cloud tidak bisa menjangkau PostgreSQL di laptop. Karena itu task `ekspor_snapshot` menyalin isi view mart ke `dashboard/data` memakai akun `vl_viewer` setelah validasi mart berhasil. Folder ini ikut di-push ke GitHub dan dibaca oleh dashboard online. Di laptop, dashboard tetap membaca PostgreSQL langsung. Mode bisa dipaksa dengan variabel `DASHBOARD_MODE=db` atau `DASHBOARD_MODE=snapshot`.
 
-Deploy dilakukan di https://share.streamlit.io dengan memilih repository ini, branch `main`, dan file `dashboard/app.py`. Tidak perlu mengisi secrets. Perubahan kode cukup di-push ke GitHub, aplikasi online akan memperbarui dirinya sendiri.
+Deploy dilakukan di https://share.streamlit.io dengan memilih repository ini, branch `main`, dan file `dashboard/app.py`. Tidak perlu mengisi secrets. Setelah perubahan kode di-push ke GitHub, lakukan Reboot app supaya semua modul dimuat ulang.
 
 ## Jadwal (zona waktu America/New_York)
 
