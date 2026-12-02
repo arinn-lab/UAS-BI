@@ -6,12 +6,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        tinta: { DEFAULT: "#1C1430", lemah: "#5C5470" },
-        garis: "#E4E0EC",
-        ungu: { 50: "#F1EDFB", 100: "#E9E2FB", 300: "#C9BCF0", 500: "#7B61C9", 600: "#6A4FC0", 700: "#4B3596" },
-        rose: { 50: "#FEF3F2", 200: "#FECDCA", 700: "#B42318", 800: "#912018" },
+        tinta: { DEFAULT: "#2E2640", lemah: "#6D6484" },
+        garis: "#EADFF5",
+        ungu: { 50: "#F4EEFC", 100: "#E7DEF6", 300: "#C9B8F2", 500: "#8A6CD1", 700: "#5B3FA0" },
+        rose: { 50: "#FFF1F3", 100: "#FFE0E6", 200: "#F8C6D0", 700: "#C0344D", 800: "#9A2238" },
       },
-      boxShadow: { kartu: "0 12px 30px -16px rgba(28, 20, 48, 0.45)" },
     },
   },
 };

@@ -31,20 +31,14 @@ def hal(fungsi, judul, ikon, url, default=False):
                    url_path=url, default=default)
 
 
-nav = st.navigation({
-    "Ikhtisar": [hal(halaman.ringkasan, "Ringkasan Eksekutif", ":material/dashboard:", "ringkasan", True)],
-    "Analisis": [
-        hal(halaman.penjualan, "Penjualan & Revenue", ":material/payments:", "penjualan"),
-        hal(halaman.promo, "Validitas Promo", ":material/sell:", "promo"),
-        hal(halaman.crowd, "Crowd & Operasional", ":material/groups:", "crowd"),
-        hal(halaman.waktu_tunggu, "Waktu Tunggu Wahana", ":material/schedule:", "waktu-tunggu"),
-    ],
-    "Informasi": [hal(halaman.kamus, "Kamus KPI & Data", ":material/menu_book:", "kamus")],
-})
+nav = st.navigation([
+    hal(halaman.ringkasan, "Ringkasan Eksekutif", ":material/space_dashboard:", "ringkasan", True),
+    hal(halaman.penjualan, "Penjualan & Revenue", ":material/payments:", "penjualan"),
+    hal(halaman.promo, "Validitas Promo", ":material/sell:", "promo"),
+    hal(halaman.crowd, "Crowd & Operasional", ":material/groups:", "crowd"),
+    hal(halaman.waktu_tunggu, "Waktu Tunggu Wahana", ":material/schedule:", "waktu-tunggu"),
+    hal(halaman.kamus, "Kamus KPI & Data", ":material/menu_book:", "kamus"),
+], position="top")
 
 nav.run()
-
-# sidebar
-with st.sidebar:
-    st.divider()
-    t.kartu_organisasi()
+t.kaki()
