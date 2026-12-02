@@ -115,7 +115,7 @@ Acuan desain dashboard ada di laporan subbab 2.12. Komponen HTML (kepala halaman
 npx tailwindcss@3 -c dashboard/tailwind/tailwind.config.js -i dashboard/tailwind/input.css -o dashboard/static/tailwind.css --minify
 ```
 
-Huruf Plus Jakarta Sans berlisensi SIL Open Font License (file lisensi ada di `dashboard/static`). Sumber logo dicantumkan di laporan.
+Huruf Plus Jakarta Sans berlisensi SIL Open Font License (file lisensi ada di `dashboard/static`). Foto latar halaman berasal dari Pexels (Pexels License) dan sudah dipotong, diburamkan, serta diberi warna: Ringkasan oleh talharesitoglu (ID 37008204), Penjualan oleh isaias-espinosa (ID 14264847), Validitas Promo oleh didsss (ID 37210741), Crowd dan Kamus oleh danacetojevic1 (ID 3888315), Waktu Tunggu oleh tony-rojas (ID 30109956). Sumber logo dicantumkan di laporan.
 
 ### Versi dashboard
 

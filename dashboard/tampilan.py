@@ -7,28 +7,27 @@ import streamlit as st
 FOLDER = Path(__file__).resolve().parent
 
 # warna
-UTAMA = "#8A6CD1"
-UTAMA_TUA = "#5B3FA0"
-UTAMA_MUDA = "#C9B8F2"
-PINK = "#E58FB8"
-PINK_MUDA = "#F7CFE1"
-KONTEKS = "#E7DEF6"
-SOROT = "#C0344D"
-SOROT_MUDA = "#F2A7B4"
-TEKS = "#2E2640"
-TEKS_LEMAH = "#6D6484"
-GARIS = "#EADFF5"
+UTAMA = "#6B2FA0"
+UTAMA_MUDA = "#B9A3CF"
+KONTEKS = "#E3DCEB"
+PINK = "#C2557A"
+SOROT = "#A3264A"
+SOROT_MUDA = "#E7B3C4"
+LATAR = "#EEEDF1"
+TEKS = "#1E1B26"
+TEKS_LEMAH = "#6B6878"
+GARIS = "#E6E4EA"
 
 WARNA_TAMAN = {
-    "Vista Kingdom": "#77AADD",
-    "Vista Discovery": "#EE8866",
-    "Vista Studios": "#44BB99",
-    "Vista Wildlands": "#EEDD88",
+    "Vista Kingdom": "#8FB3D9",
+    "Vista Discovery": "#E8A285",
+    "Vista Studios": "#7FC3AE",
+    "Vista Wildlands": "#E6D58E",
 }
-WARNA_KOMPONEN = {"Tiket": UTAMA, "Hotel": PINK, "Add-on": "#F3E3A6"}
+WARNA_KOMPONEN = {"Tiket": UTAMA, "Hotel": UTAMA_MUDA, "Add-on": KONTEKS}
 TEKS_KOMPONEN = {"Tiket": "#FFFFFF", "Hotel": TEKS, "Add-on": TEKS}
-SKALA = [[0, "#FFF4F5"], [0.2, "#FCD7DD"], [0.4, "#F5A9B6"], [0.6, "#E57388"], [0.8, "#C0344D"],
-         [1, "#7D1C2F"]]
+SKALA = [[0, "#FBF6F9"], [0.2, "#F3DCE6"], [0.4, "#E7B3C4"], [0.6, "#D17F9C"], [0.8, "#A3264A"],
+         [1, "#6A1530"]]
 
 # label waktu
 BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
@@ -46,81 +45,89 @@ CSS = f"""
 @font-face {{ font-family: 'Plus Jakarta Sans'; src: url('app/static/jakarta.woff2') format('woff2');
               font-weight: 200 800; font-display: swap; }}
 html, body, .stApp, .stApp p, .stApp li, .stApp input, .stApp button, .stApp label {{ font-family: {HURUF}; }}
-.stApp {{ color: {TEKS};
-  background:
-    radial-gradient(42rem 34rem at 6% 0%, #E3D3FF 0%, transparent 62%),
-    radial-gradient(38rem 30rem at 96% 8%, #FFD6E7 0%, transparent 60%),
-    radial-gradient(40rem 32rem at 70% 60%, #EADCFF 0%, transparent 62%),
-    radial-gradient(36rem 30rem at 8% 85%, #FFE1EC 0%, transparent 60%),
-    #F8F3FC;
-  background-attachment: fixed; }}
-header[data-testid="stHeader"] {{ background: rgba(255,255,255,.55); backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px); border-bottom: 1px solid rgba(255,255,255,.8); }}
-.block-container {{ padding-top: 6rem; padding-bottom: 5rem; max-width: 1320px; }}
-div[data-testid="stMainBlockContainer"] > div > div[data-testid="stVerticalBlock"] {{ gap: 2.2rem; }}
-div[data-testid="stHorizontalBlock"] {{ gap: 1.8rem; }}
+.stApp {{ color: {TEKS}; background: {LATAR}; isolation: isolate; }}
+.stApp::before {{ content: ""; position: fixed; inset: -20%; pointer-events: none; z-index: -1;
+      background: radial-gradient(30rem 24rem at 30% 30%, rgba(190,160,235,.35), transparent 70%),
+                  radial-gradient(28rem 22rem at 75% 65%, rgba(250,190,210,.30), transparent 70%);
+      animation: hanyut 28s ease-in-out infinite alternate; }}
+@keyframes hanyut {{ from {{ transform: translate(-3%, -2%); }} to {{ transform: translate(4%, 3%); }} }}
+@keyframes muncul {{ from {{ opacity: 0; transform: translateY(14px); }} to {{ opacity: 1; transform: none; }} }}
+@keyframes buka {{ from {{ clip-path: inset(0 100% 0 0); }} to {{ clip-path: inset(0 0 0 0); }} }}
+@keyframes denyut {{ 0%,100% {{ box-shadow: 0 0 0 0 rgba(107,47,160,0); }} 50% {{ box-shadow: 0 0 0 8px rgba(107,47,160,.12); }} }}
+.muncul {{ animation: muncul .6s cubic-bezier(.2,.7,.2,1) both; }}
+div[class*="st-key-bagian"], div[class*="st-key-atas"] {{ animation: muncul .6s cubic-bezier(.2,.7,.2,1) both; }}
+div[class*="st-key-bagian"] div[data-testid="stPlotlyChart"] {{ animation: buka 1s cubic-bezier(.3,.7,.2,1) .25s both; }}
+div[data-testid="stTabs"] [role="tabpanel"] {{ animation: muncul .45s ease both; }}
+@media (prefers-reduced-motion: reduce) {{ *, .stApp::before {{ animation: none !important; transition: none !important; }} }}
+header[data-testid="stHeader"] {{ background: transparent; }}
+.block-container {{ padding-top: 2.2rem; padding-bottom: 4rem; max-width: 1240px; }}
+div[data-testid="stMainBlockContainer"] > div > div[data-testid="stVerticalBlock"] {{ gap: 1.6rem; }}
 .stApp a:hover {{ text-decoration: none; }}
 *::-webkit-scrollbar {{ width: 8px; height: 8px; }}
-*::-webkit-scrollbar-thumb {{ background: {UTAMA_MUDA}; border-radius: 99px; }}
-*::-webkit-scrollbar-track {{ background: transparent; }}
+*::-webkit-scrollbar-thumb {{ background: #D6D1DE; border-radius: 99px; }}
 
-/* navigasi atas */
-div[data-testid="stTopNavLink"], a[data-testid="stTopNavLink"] {{ border-radius: 999px; }}
-header a[aria-current="page"] {{ background: linear-gradient(120deg, {UTAMA} 0%, {PINK} 100%); }}
-header a[aria-current="page"] span, header a[aria-current="page"] p {{ color: #FFFFFF !important; }}
+/* sidebar */
+section[data-testid="stSidebar"] {{ background: transparent; border: none; }}
+section[data-testid="stSidebar"] > div:first-child {{ margin: 16px; width: calc(100% - 32px); height: calc(100% - 32px);
+      border-radius: 26px; background: rgba(255,255,255,.42); backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(255,255,255,.7);
+      box-shadow: 0 20px 50px -30px rgba(40,20,70,.5); }}
+div[data-testid="stSidebarNav"] header, div[data-testid="stNavSectionHeader"] {{ font-size: .68rem !important;
+      letter-spacing: .08em; color: #9A97A6 !important; text-transform: uppercase; }}
+a[data-testid="stSidebarNavLink"] {{ border-radius: 10px; margin: 1px 0; }}
+a[data-testid="stSidebarNavLink"][aria-current="page"] {{ background: #F2F1F5; box-shadow: inset 3px 0 0 {UTAMA}; }}
+a[data-testid="stSidebarNavLink"][aria-current="page"] span {{ color: {TEKS}; font-weight: 700; }}
 
 /* komponen */
 div[data-testid="stMarkdownContainer"]:has(> .komponen) {{ margin-bottom: 0; }}
 .ikon {{ font-family: {IKON}; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal;
          text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-feature-settings: 'liga';
          font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }}
-.kaca {{ background: rgba(255,255,255,.58); backdrop-filter: blur(22px) saturate(140%);
-         -webkit-backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,.85);
-         box-shadow: 0 10px 34px -18px rgba(110,70,160,.35); }}
-.kartu-kpi {{ transition: transform .18s ease, box-shadow .18s ease; }}
-.kartu-kpi:hover {{ transform: translateY(-4px); box-shadow: 0 18px 38px -18px rgba(110,70,160,.5); }}
+.kpi {{ transition: transform .15s ease, box-shadow .15s ease; }}
+.kpi:hover {{ transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(60,30,90,.45); }}
 .tip {{ position: relative; }}
-.tip .isi-tip {{ visibility: hidden; opacity: 0; position: absolute; z-index: 30; right: 0; top: calc(100% + 8px);
-      width: 15rem; padding: .7rem .85rem; border-radius: 14px; background: {TEKS}; color: #FFFFFF;
-      font-size: .8rem; line-height: 1.45; font-weight: 500; text-transform: none; letter-spacing: normal;
-      transition: opacity .15s ease; }}
+.tip .isi-tip {{ text-transform: none; visibility: hidden; opacity: 0; position: absolute; z-index: 30; right: 0; top: calc(100% + 6px);
+      width: 15rem; padding: .65rem .8rem; border-radius: 12px; background: {TEKS}; color: #FFFFFF;
+      font-size: .78rem; line-height: 1.45; font-weight: 500; transition: opacity .15s ease; }}
 .tip:hover .isi-tip {{ visibility: visible; opacity: 1; }}
-.stApp div[data-testid="stButtonGroup"] button {{ border-radius: 999px; background: rgba(255,255,255,.7); }}
-.stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] {{
-      background: linear-gradient(120deg, {UTAMA} 0%, {PINK} 100%); border-color: transparent; }}
+.stApp div[data-testid="stButtonGroup"] button {{ border-radius: 999px; background: #FFFFFF; }}
+.stApp div[data-testid="stButtonGroup"] div {{ flex-wrap: wrap; }}
+.stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] {{ background: {TEKS}; border-color: {TEKS}; }}
 .stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] * {{ color: #FFFFFF !important; }}
-.stApp div[data-baseweb="select"] > div, .stApp div[data-baseweb="input"] {{ background: rgba(255,255,255,.75);
-      border-radius: 14px; }}
-.stApp span[data-baseweb="tag"] {{ background: {UTAMA_MUDA}; }}
-.stApp span[data-baseweb="tag"] * {{ color: {UTAMA_TUA} !important; }}
+.stApp span[data-baseweb="tag"] {{ background: #F1EAF8; }}
+.stApp span[data-baseweb="tag"] * {{ color: {UTAMA} !important; }}
 
-/* bilah filter */
-div[class*="st-key-bilah_filter"] {{ position: sticky; top: 4.4rem; z-index: 60;
-      background: rgba(255,255,255,.66); backdrop-filter: blur(22px) saturate(140%);
-      -webkit-backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,.9);
-      border-radius: 24px; padding: 14px 26px 10px 26px; box-shadow: 0 12px 30px -20px rgba(110,70,160,.45); }}
-div[class*="st-key-bilah_filter"] label p {{ font-weight: 700; color: {TEKS}; font-size: .84rem; }}
+/* tab */
+.stApp div[data-testid="stTabs"] [role="tablist"] {{ gap: 2px; background: #F2F1F5; padding: 4px; border-radius: 999px;
+      width: fit-content; border: none; }}
+.stApp div[data-testid="stTabs"] [role="tab"] {{ border-radius: 999px; padding: 6px 16px; height: auto; margin: 0;
+      background: transparent; border: none; }}
+.stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] {{ background: #FFFFFF; box-shadow: 0 0 0 1px {GARIS}; }}
+.stApp div[data-testid="stTabs"] [role="tab"] p {{ font-size: .86rem; font-weight: 600; color: {TEKS_LEMAH}; }}
+.stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] p {{ color: {TEKS}; }}
+.stApp div[data-testid="stTabs"] div[data-baseweb="tab-highlight"],
+.stApp div[data-testid="stTabs"] div[data-baseweb="tab-border"] {{ display: none; }}
 
-/* panel */
-div[class*="st-key-panel"] {{ background: rgba(255,255,255,.58); backdrop-filter: blur(22px) saturate(140%);
-      -webkit-backdrop-filter: blur(22px) saturate(140%); border: 1px solid rgba(255,255,255,.85);
-      border-radius: 28px; padding: 28px 30px 22px 30px; height: 100%; gap: 1rem;
-      box-shadow: 0 10px 34px -18px rgba(110,70,160,.35); }}
-div[class*="st-key-panelsorot"] {{ background: linear-gradient(135deg, rgba(214,196,255,.62) 0%, rgba(255,214,231,.62) 100%); }}
-div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-panel"]) {{ align-items: stretch; }}
-div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-panel"]) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
-div[data-testid="stHorizontalBlock"]:has(div[class*="st-key-panel"]) > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"] > div[data-testid="stLayoutWrapper"] {{
-      height: 100%; }}
-div[class*="st-key-panel"] div[data-testid="stVerticalBlockBorderWrapper"] {{ border: none; }}
+/* bagian */
+div[class*="st-key-bagian"] {{ background: rgba(255,255,255,.78); backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%); border: 1px solid rgba(255,255,255,.85);
+      border-radius: 24px; padding: 22px 26px 16px 26px; gap: .8rem; box-shadow: 0 18px 44px -30px rgba(40,20,70,.45); }}
+div[class*="st-key-atas"] {{ background: rgba(255,255,255,.42); backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(255,255,255,.7);
+      border-radius: 999px; padding: 10px 14px 10px 26px; box-shadow: 0 16px 40px -28px rgba(40,20,70,.5); }}
+.kaca {{ background: rgba(255,255,255,.45); backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(255,255,255,.75) !important; }}
+.sorot-denyut {{ animation: denyut 1.6s ease-in-out .8s 2; }}
+div[class*="st-key-bagian"] div[data-testid="stVerticalBlockBorderWrapper"] {{ border: none; }}
 
 /* tabel */
-div[data-testid="stDataFrame"] {{ border: 1px solid {GARIS}; border-radius: 16px; overflow: hidden; }}
-div[data-testid="stTable"] table {{ font-size: .88rem; background: rgba(255,255,255,.8); }}
+div[data-testid="stDataFrame"] {{ border: 1px solid {GARIS}; border-radius: 12px; overflow: hidden; }}
+div[data-testid="stTable"] table {{ font-size: .88rem; background: #FFFFFF; }}
 div[data-testid="stTable"] th, div[data-testid="stTable"] td {{ border: 1px solid {GARIS} !important;
       vertical-align: top; color: {TEKS}; }}
-div[data-testid="stTable"] thead th {{ background: #F1E9FB; font-weight: 700; }}
-div[data-testid="stExpander"] details {{ border-color: rgba(255,255,255,.9); border-radius: 18px;
-      background: rgba(255,255,255,.6); }}
+div[data-testid="stTable"] thead th {{ background: #F7F6F9; font-weight: 700; }}
+div[data-testid="stExpander"] details {{ border-color: {GARIS}; border-radius: 12px; background: #FFFFFF; }}
+div[data-testid="stPopoverBody"] {{ border-radius: 14px; }}
 """
 
 
@@ -188,173 +195,170 @@ def label_bulan(ts):
     return f"{BULAN[ts.month - 1]} {ts.year}"
 
 
-_urut = {"panel": 0}
+_urut = {"bagian": 0}
 
 
 def atur_aksen(halaman):
-    _urut["panel"] = 0
+    _urut["bagian"] = 0
+    st.markdown(f"<style>.stApp {{ background: linear-gradient(rgba(238,237,241,.35), rgba(238,237,241,.35)), "
+                f"url('app/static/latar_{halaman}.jpg') center / cover fixed, {LATAR}; }}</style>",
+                unsafe_allow_html=True)
 
 
-def panel(sorot=False):
-    _urut["panel"] += 1
-    return st.container(key=f"{'panelsorot' if sorot else 'panel'}_{_urut['panel']}")
+# bar atas
+@contextmanager
+def bar_atas(halaman, info, filter_lain=True):
+    wadah = st.container(key="atas")
+    kiri, tengah, kanan = wadah.columns([3.2, 2.2, 1], vertical_alignment="center")
+    with kiri:
+        html(f'<div class="tw-text-[0.9rem] tw-text-tinta-lemah">Vistaland BI / '
+             f'<span class="tw-font-bold tw-text-tinta">{halaman}</span></div>'
+             f'<div class="tw-mt-1 tw-flex tw-items-center tw-gap-1 tw-text-[0.78rem] tw-text-tinta-lemah">'
+             f'{ikon("history", "tw-text-[16px]")}Data diperbarui {waktu_orlando(info.get("mart_diperbarui"))}</div>')
+    wadah_lain = kanan.popover("Filter lain", icon=":material/tune:", width="stretch") if filter_lain else None
+    yield tengah, wadah_lain
 
 
-# header halaman
-def spanduk(judul, untuk, menjawab, ikon_judul="dashboard"):
+# kartu ringkasan
+def ringkasan_atas(label, nilai, status, judul, aksen, kalimat, chip, untuk, menjawab, sorot=False):
+    warna_nilai = "tw-text-rose-700" if sorot else "tw-text-tinta"
+    chip_html = "".join(
+        f'<span class="tw-rounded-full tw-border tw-border-solid tw-px-3 tw-py-1 tw-text-[0.8rem] '
+        f'{"tw-border-rose-200 tw-bg-rose-50 tw-text-rose-700" if c[1] else "tw-border-garis tw-bg-white tw-text-tinta"}">'
+        f'{c[0]}</span>' for c in chip)
+    status_html = (f'<span class="tw-mt-2 tw-inline-block tw-rounded-full tw-px-3 tw-py-0.5 tw-text-[0.78rem] '
+                   f'tw-font-semibold {"tw-bg-rose-50 tw-text-rose-700" if sorot else "tw-bg-ungu-50 tw-text-ungu-700"}">'
+                   f'{status}</span>' if status else "")
     html(
-        '<div class="tw-flex tw-flex-wrap tw-items-end tw-justify-between tw-gap-6">'
-        '<div class="tw-max-w-3xl">'
-        '<div class="tw-inline-flex tw-items-center tw-gap-2 tw-rounded-full tw-bg-white/70 tw-px-3 tw-py-1 '
-        f'tw-text-[0.8rem] tw-font-semibold tw-text-ungu-700">{ikon(ikon_judul, "tw-text-[18px]")}'
-        'Vistaland Theme Park, Orlando</div>'
-        f'<div class="tw-mt-3 tw-text-[2.6rem] tw-font-extrabold tw-leading-[1.1] tw-tracking-tight tw-text-tinta">{judul}</div>'
-        f'<div class="tw-mt-3 tw-text-[1rem] tw-leading-relaxed tw-text-tinta-lemah">Untuk '
-        f'<span class="tw-font-semibold tw-text-tinta">{untuk}</span>. Menjawab {menjawab}.</div></div></div>')
+        '<div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-[minmax(0,15rem)_minmax(0,1fr)] tw-items-center tw-gap-8 '
+        'kaca muncul tw-rounded-[26px] tw-border tw-border-solid tw-px-8 tw-py-7" '
+        'style="background:linear-gradient(110deg,rgba(255,255,255,.55) 0%,rgba(241,230,243,.5) 60%,rgba(235,211,232,.55) 100%)">'
+        f'<div><div class="tw-text-[0.88rem] tw-font-semibold tw-text-tinta-lemah">{label}</div>'
+        f'<div class="tw-mt-1 tw-text-[2.6rem] tw-font-extrabold tw-leading-none tw-tracking-tight tw-tabular-nums '
+        f'{warna_nilai}">{nilai}</div>{status_html}</div>'
+        f'<div><div class="tw-text-[1.55rem] tw-font-bold tw-leading-snug tw-text-tinta">{judul} '
+        f'<span class="tw-text-ungu-700">{aksen}</span></div>'
+        f'<div class="tw-mt-2 tw-text-[0.95rem] tw-leading-relaxed tw-text-tinta-lemah">{kalimat}</div>'
+        f'<div class="tw-mt-4 tw-flex tw-flex-wrap tw-gap-2">{chip_html}</div>'
+        f'<div class="tw-mt-4 tw-text-[0.8rem] tw-text-tinta-lemah">Untuk <span class="tw-font-semibold tw-text-tinta">'
+        f'{untuk}</span>. Menjawab {menjawab}.</div></div></div>')
+
+
+_papan = {"aktif": False, "isi": []}
 
 
 @contextmanager
-def bilah_filter(info, lebar):
-    with st.container(key="bilah_filter"):
-        kolom = st.columns(list(lebar) + [1.25], gap="large", vertical_alignment="bottom")
-        diperbarui = waktu_orlando(info.get("mart_diperbarui"))
-        ekstra = (f'<div class="tw-text-[0.78rem] tw-leading-snug tw-text-rose-700">{info.get("catatan")}</div>'
-                  if info.get("catatan") else "")
-        with kolom[-1]:
-            html('<div class="tw-flex tw-items-start tw-gap-2 tw-pb-2 tw-text-[0.8rem] tw-leading-snug tw-text-tinta-lemah">'
-                 f'{ikon("history", "tw-text-[20px] tw-text-ungu-700")}<div>Data diperbarui<br>'
-                 f'<span class="tw-font-semibold tw-text-tinta">{diperbarui}</span>{ekstra}</div></div>')
-        yield kolom[:-1]
-
-
-def subjudul(teks, ikon_judul=None):
-    ik = (f'<span class="tw-flex tw-h-9 tw-w-9 tw-items-center tw-justify-center tw-rounded-full '
-          f'tw-bg-white/80 tw-text-ungu-700">{ikon(ikon_judul, "tw-text-[20px]")}</span>') if ikon_judul else ""
-    html(f'<div class="tw-flex tw-items-center tw-gap-3 tw-text-[1.15rem] tw-font-extrabold tw-uppercase '
-         f'tw-tracking-[0.06em] tw-text-tinta">{ik}<span>{teks}</span></div>')
-
-
-_papan = {"aktif": False, "isi": [], "kolom": 4}
-
-
-@contextmanager
-def papan(kolom=4):
-    _papan["aktif"], _papan["isi"], _papan["kolom"] = True, [], kolom
+def papan():
+    _papan["aktif"], _papan["isi"] = True, []
     try:
         yield
     finally:
         _papan["aktif"] = False
-        isi = _papan["isi"]
-        if isi:
-            grid = {4: "lg:tw-grid-cols-4", 5: "lg:tw-grid-cols-5"}.get(kolom, "lg:tw-grid-cols-4")
-            html(f'<div class="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 {grid} tw-auto-rows-fr tw-gap-6">'
-                 f'{"".join(isi)}</div>')
+        if _papan["isi"]:
+            html(f'<div class="muncul tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-4 tw-auto-rows-fr tw-gap-4" '
+                 f'style="animation-delay:.12s">{"".join(_papan["isi"])}</div>')
 
 
 # kartu kpi
-def mini_batang(nilai, label, warna_akhir=None):
-    if not nilai:
-        return ""
-    maks = max(nilai) or 1
-    w, gap, tinggi = 12, 6, 40
-    lebar = len(nilai) * (w + gap) - gap
-    batang = []
-    for i, v in enumerate(nilai):
-        h = max(4, v / maks * tinggi)
-        akhir = i == len(nilai) - 1
-        warna = (warna_akhir or UTAMA) if akhir else KONTEKS
-        batang.append(f'<rect x="{i * (w + gap)}" y="{tinggi - h:.1f}" width="{w}" height="{h:.1f}" rx="5" '
-                      f'fill="{warna}"><title>{label[i]}</title></rect>')
-    teks = (f'<text x="0" y="{tinggi + 14}" font-size="10" fill="{TEKS_LEMAH}">{label[0]}</text>'
-            f'<text x="{lebar}" y="{tinggi + 14}" text-anchor="end" font-size="10" fill="{TEKS_LEMAH}">{label[-1]}</text>')
-    return (f'<svg width="{lebar}" height="{tinggi + 18}" viewBox="0 0 {lebar} {tinggi + 18}" aria-hidden="true" '
-            f'class="tw-shrink-0">{"".join(batang)}{teks}</svg>')
-
-
 def tiket(label, nilai, konteks="", sorot=False, tautan=None, nama_tautan="", ikon_kpi="insights",
-          definisi="", pesan_sorot="Perlu perhatian.", mini=None, mini_label=None):
+          definisi="", pesan_sorot="Perlu perhatian."):
+    kelas_nilai = "tw-text-rose-700" if sorot else "tw-text-tinta"
+    lingkar = ("tw-bg-rose-50 tw-text-rose-700" if sorot else "tw-bg-ungu-50 tw-text-ungu-700")
     if sorot:
-        latar = "tw-bg-rose-50/80"
-        kelas_nilai = "tw-text-rose-700"
-        lingkar = f"background:{SOROT};color:#FFFFFF"
         konteks = (f'<span class="tw-inline-flex tw-items-center tw-gap-1 tw-font-bold tw-text-rose-700">'
-                   f'{ikon("warning", "tw-text-[16px]")}{pesan_sorot}</span> {konteks}')
-    else:
-        latar = ""
-        kelas_nilai = "tw-text-tinta"
-        lingkar = f"background:linear-gradient(135deg,{UTAMA} 0%,{PINK} 100%);color:#FFFFFF"
-    tip = (f'<span class="tip tw-flex tw-h-7 tw-w-7 tw-shrink-0 tw-cursor-help tw-items-center '
-           f'tw-justify-center tw-rounded-full tw-bg-white/80 tw-text-ungu-700">{ikon("info", "tw-text-[17px]")}'
+                   f'{ikon("warning", "tw-text-[15px]")}{pesan_sorot}</span> {konteks}')
+    tip = (f'<span class="tip tw-flex tw-h-6 tw-w-6 tw-shrink-0 tw-cursor-help tw-items-center tw-justify-center '
+           f'tw-rounded-full tw-text-tinta-lemah hover:tw-bg-[#F2F1F5]">{ikon("info", "tw-text-[17px]")}'
            f'<span class="isi-tip">{definisi}</span></span>') if definisi else ""
-    bawah = ""
-    tag, atribut = "div", ""
+    tag, atribut, bawah = "div", "", ""
     if tautan:
         tag = "a"
         atribut = f' href="{tautan}" target="_self" title="Buka halaman {nama_tautan}"'
-        bawah = (f'<div class="tw-mt-4 tw-flex tw-items-center tw-gap-1 tw-border-0 tw-border-t tw-border-solid '
-                 f'tw-border-white tw-pt-3 tw-text-[0.82rem] tw-font-bold tw-text-ungu-700 group-hover:tw-underline">'
-                 f'Buka {nama_tautan}{ikon("arrow_forward", "tw-text-[17px]")}</div>')
-    grafik = (f'<div class="tw-mt-4">{mini_batang(mini, mini_label or [""] * len(mini), SOROT if sorot else None)}</div>'
-              if mini else "")
+        bawah = (f'<div class="tw-mt-3 tw-flex tw-items-center tw-gap-1 tw-text-[0.8rem] tw-font-bold '
+                 f'tw-text-ungu-700 group-hover:tw-underline">Buka {nama_tautan}{ikon("arrow_outward", "tw-text-[16px]")}</div>')
     kartu = (
-        f'<{tag}{atribut} class="kaca kartu-kpi tw-group tw-flex tw-h-full tw-flex-col tw-rounded-[26px] {latar} '
-        f'tw-p-6 tw-no-underline">'
-        f'<div class="tw-flex tw-items-center tw-justify-between tw-gap-3">'
-        f'<span class="tw-flex tw-h-11 tw-w-11 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-2xl" '
-        f'style="{lingkar}">{ikon(ikon_kpi, "tw-text-[22px]")}</span>{tip}</div>'
-        f'<div class="tw-mt-4 tw-min-h-[2.6em] tw-text-[0.92rem] tw-font-bold tw-leading-snug tw-text-tinta">{label}</div>'
-        f'<div class="tw-mt-2 tw-text-[clamp(1.55rem,2.1vw,2.05rem)] tw-font-extrabold tw-leading-none tw-tracking-tight '
-        f'tw-whitespace-nowrap tw-tabular-nums {kelas_nilai}">{nilai}</div>'
-        f'<div class="tw-mt-2 tw-text-[0.86rem] tw-leading-normal tw-text-tinta-lemah">{konteks}</div>'
-        f'{grafik}<div class="tw-mt-auto">{bawah}</div></{tag}>')
+        f'<{tag}{atribut} class="kpi tw-group tw-flex tw-h-full tw-flex-col tw-rounded-[16px] tw-border tw-border-solid '
+        f'kaca {"sorot-denyut" if sorot else ""} tw-p-5 tw-no-underline">'
+        f'<div class="tw-flex tw-items-center tw-gap-2.5">'
+        f'<span class="tw-flex tw-h-9 tw-w-9 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-xl {lingkar}">'
+        f'{ikon(ikon_kpi, "tw-text-[19px]")}</span>'
+        f'<span class="tw-flex-1 tw-text-[0.88rem] tw-font-semibold tw-leading-snug tw-text-tinta">{label}</span>{tip}</div>'
+        f'<div class="tw-mt-4 tw-text-[1.75rem] tw-font-extrabold tw-leading-none tw-tracking-tight tw-whitespace-nowrap '
+        f'tw-tabular-nums {kelas_nilai}">{nilai}</div>'
+        f'<div class="tw-mt-2 tw-text-[0.84rem] tw-leading-normal tw-text-tinta-lemah">{konteks}</div>'
+        f'<div class="tw-mt-auto">{bawah}</div></{tag}>')
     if _papan["aktif"]:
         _papan["isi"].append(kartu)
     else:
         html(kartu)
 
 
-def judul_grafik(judul, temuan_utama="", keterangan=""):
-    tm = (f'<div class="tw-mt-2 tw-inline-flex tw-items-start tw-gap-1.5 tw-rounded-2xl tw-bg-white/70 tw-px-3 '
-          f'tw-py-1.5 tw-text-[0.9rem] tw-font-semibold tw-leading-snug tw-text-ungu-700">'
-          f'{ikon("auto_awesome", "tw-mt-[1px] tw-text-[17px]")}<span>{temuan_utama}</span></div>'
-          if temuan_utama else "")
-    ket = (f'<div class="tw-mt-2 tw-text-[0.84rem] tw-leading-relaxed tw-text-tinta-lemah">{keterangan}</div>'
-           if keterangan else "")
-    html(f'<div><div class="tw-text-[1rem] tw-font-extrabold tw-uppercase tw-tracking-[0.06em] tw-leading-snug '
-         f'tw-text-tinta">{judul}</div>{tm}{ket}</div>')
+# bagian bernomor
+@contextmanager
+def bagian(pertanyaan, keterangan=""):
+    _urut["bagian"] += 1
+    n = _urut["bagian"]
+    with st.container(key=f"bagian_{n}"):
+        ket = (f'<span class="tip tw-ml-auto tw-flex tw-h-7 tw-w-7 tw-shrink-0 tw-cursor-help tw-items-center '
+               f'tw-justify-center tw-rounded-full tw-bg-white/70 tw-text-tinta-lemah">{ikon("info", "tw-text-[18px]")}'
+               f'<span class="isi-tip">{keterangan}</span></span>' if keterangan else "")
+        html(f'<div class="tw-flex tw-items-center tw-gap-3"><span class="tw-flex tw-h-7 tw-w-7 tw-shrink-0 '
+             f'tw-items-center tw-justify-center tw-rounded-full tw-bg-ungu-50 tw-text-[0.85rem] tw-font-bold '
+             f'tw-text-ungu-700">{n}</span><span class="tw-text-[1.15rem] tw-font-bold tw-leading-snug tw-text-tinta">'
+             f'{pertanyaan}</span>{ket}</div>')
+        yield
+
+
+def isi_bagian(grafik_kiri=True, rasio=(2, 1)):
+    teks = st.container()
+    grafik = st.container()
+    return (grafik, teks) if grafik_kiri else (teks, grafik)
+
+
+def judul_grafik(judul):
+    return None
+
+
+def temuan(teks, negatif=False):
+    warna = "tw-text-rose-700" if negatif else "tw-text-ungu-700"
+    html(f'<div class="tw-text-[1.05rem] tw-font-bold tw-leading-snug {warna}">{teks}</div>')
 
 
 def catatan(teks):
-    html(f'<div class="tw-flex tw-items-start tw-gap-2 tw-text-[0.84rem] tw-leading-relaxed tw-text-tinta-lemah">'
-         f'{ikon("info", "tw-mt-[2px] tw-text-[17px]")}<span>{teks}</span></div>')
+    html(f'<span class="tip tw-inline-flex tw-cursor-help tw-items-center tw-gap-1 tw-text-[0.8rem] tw-text-tinta-lemah">'
+         f'{ikon("info", "tw-text-[16px]")}Keterangan<span class="isi-tip" style="left:0;right:auto">{teks}</span></span>')
 
 
 def kartu_tindak(it):
     link = ""
     if it.get("tautan"):
         link = (f'<a href="{it["tautan"]}" target="_self" class="tw-inline-flex tw-items-center tw-gap-1 '
-                f'tw-rounded-full tw-bg-white tw-px-3 tw-py-1 tw-text-[0.8rem] tw-font-bold tw-text-rose-700 '
-                f'tw-no-underline hover:tw-bg-rose-100">Buka {it["nama_tautan"]}{ikon("arrow_forward", "tw-text-[16px]")}</a>')
-    html(f'<div class="kartu-kpi tw-flex tw-flex-col tw-rounded-[22px] tw-border tw-border-solid tw-border-rose-200 '
-         f'tw-bg-rose-50/90 tw-p-5">'
-         f'<div class="tw-flex tw-items-start tw-gap-2 tw-text-[0.98rem] tw-font-bold tw-leading-snug '
-         f'tw-text-rose-800">{ikon("error", "tw-mt-[1px] tw-text-[20px]")}<span>{it["judul"]}</span></div>'
-         f'<div class="tw-pt-2 tw-text-[0.88rem] tw-leading-relaxed tw-text-tinta">{it["isi"]}</div>'
-         f'<div class="tw-mt-4 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2">'
-         f'<span class="tw-text-[0.8rem] tw-text-tinta-lemah">Untuk <span class="tw-font-semibold '
-         f'tw-text-tinta">{it.get("siapa", "-")}</span></span>{link}</div></div>')
+                f'tw-text-[0.82rem] tw-font-bold tw-text-rose-700 tw-no-underline hover:tw-underline">'
+                f'Buka {it["nama_tautan"]}{ikon("arrow_outward", "tw-text-[16px]")}</a>')
+    return (f'<div class="kpi tw-flex tw-h-full tw-flex-col tw-rounded-[16px] tw-border tw-border-solid tw-border-rose-200 '
+            f'tw-bg-rose-50/90 tw-p-5"><div class="tw-flex tw-items-start tw-gap-2 tw-text-[0.98rem] tw-font-bold '
+            f'tw-leading-snug tw-text-rose-800">{ikon("error", "tw-mt-[1px] tw-text-[19px]")}<span>{it["judul"]}</span></div>'
+            f'<div class="tw-pt-2 tw-text-[0.88rem] tw-leading-relaxed tw-text-tinta">{it["isi"]}</div>'
+            f'<div class="tw-mt-auto tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-2 tw-pt-4">'
+            f'<span class="tw-text-[0.8rem] tw-text-tinta-lemah">Untuk <span class="tw-font-semibold tw-text-tinta">'
+            f'{it.get("siapa", "-")}</span></span>{link}</div></div>')
+
+
+def daftar_tindak(item):
+    html(f'<div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-3 tw-auto-rows-fr tw-gap-4">'
+         f'{"".join(kartu_tindak(it) for it in item)}</div>')
 
 
 def tabel_angka(df, judul="Lihat angka dalam tabel"):
     with st.expander(judul, icon=":material/table_view:"):
-        st.dataframe(df, width="stretch", height=260)
+        st.dataframe(df, width="stretch", height=240)
 
 
 def legenda(item):
     isi = "".join(
         f'<span class="tw-inline-flex tw-items-center tw-gap-1.5 tw-text-[0.82rem] tw-text-tinta">{tanda}{nama}</span>'
         for tanda, nama in item)
-    html(f'<div class="tw-flex tw-flex-wrap tw-gap-x-5 tw-gap-y-1">{isi}</div>')
+    html(f'<div class="tw-flex tw-flex-wrap tw-gap-x-4 tw-gap-y-1">{isi}</div>')
 
 
 def kotak_warna(warna, bentuk="tw-h-3 tw-w-3 tw-rounded"):
@@ -362,21 +366,20 @@ def kotak_warna(warna, bentuk="tw-h-3 tw-w-3 tw-rounded"):
 
 
 # grafik
-def gaya(fig, tinggi=340, x="", y="", legenda=True, sumbu_nilai="y"):
+def gaya(fig, tinggi=330, x="", y="", legenda=True, sumbu_nilai="y"):
     fig.update_layout(
-        bargap=0.35,
-        height=tinggi, margin=dict(l=6, r=16, t=10, b=6),
+        bargap=0.35, height=tinggi, margin=dict(l=4, r=14, t=10, b=4),
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Plus Jakarta Sans, Segoe UI, sans-serif", size=13, color=TEKS), separators=",.",
         showlegend=legenda,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text="", font=dict(color=TEKS, size=13),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text="", font=dict(color=TEKS, size=12.5),
                     itemclick="toggle", itemdoubleclick="toggleothers"),
-        hoverlabel=dict(bgcolor="#FFFFFF", font_size=13, font_family="Plus Jakarta Sans, sans-serif",
-                        bordercolor=UTAMA_MUDA),
+        hoverlabel=dict(bgcolor=TEKS, font_size=12.5, font_color="#FFFFFF",
+                        font_family="Plus Jakarta Sans, sans-serif", bordercolor=TEKS),
         dragmode=False,
     )
-    sumbu = dict(zeroline=False, automargin=True, linecolor="#D9CCEB", gridcolor="rgba(160,130,200,.16)",
-                 tickfont=dict(color=TEKS_LEMAH, size=12.5), title_font=dict(color=TEKS, size=13))
+    sumbu = dict(zeroline=False, automargin=True, linecolor="#DAD6E0", gridcolor="#F0EEF3",
+                 tickfont=dict(color=TEKS_LEMAH, size=12), title_font=dict(color=TEKS_LEMAH, size=12.5))
     fig.update_xaxes(title_text=x, showgrid=(sumbu_nilai == "x"), **sumbu)
     fig.update_yaxes(title_text=y, showgrid=(sumbu_nilai == "y"), **sumbu)
     return fig
@@ -389,15 +392,15 @@ def tampil(fig, **kwargs):
 
 
 def kosong():
-    st.info("Tidak ada data untuk kombinasi filter ini. Tambah lagi pilihan pada bilah filter di atas.",
+    st.info("Tidak ada data untuk kombinasi filter ini. Ubah pilihan tahun atau Filter lain di kanan atas.",
             icon=":material/filter_alt_off:")
 
 
-# kaki halaman
-def kaki():
-    html('<div class="kaca tw-mt-2 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-4 tw-rounded-[24px] '
-         'tw-px-7 tw-py-5"><div class="tw-flex tw-items-center tw-gap-3"><img src="app/static/ikon.png" alt="" '
-         'class="tw-h-10 tw-w-10 tw-rounded-xl"><div><div class="tw-text-[0.95rem] tw-font-bold tw-text-tinta">'
-         'Vistaland Theme Park</div><div class="tw-text-[0.8rem] tw-text-tinta-lemah">Divisi Business Intelligence, '
-         'Orlando, Florida</div></div></div><div class="tw-text-[0.8rem] tw-text-tinta-lemah">Resort dengan 4 taman '
-         'hiburan dan 3 kategori hotel</div></div>')
+# kartu organisasi
+def kartu_organisasi():
+    st.sidebar.markdown(
+        '<div class="komponen"><div class="tw-mt-2 tw-rounded-[14px] tw-border tw-border-solid tw-border-garis '
+        'tw-bg-[#F7F6F9] tw-p-3"><div class="tw-flex tw-items-center tw-gap-2.5"><img src="app/static/ikon.png" '
+        'alt="" class="tw-h-8 tw-w-8 tw-rounded-lg"><div><div class="tw-text-[0.85rem] tw-font-bold tw-text-tinta">'
+        'Vistaland Theme Park</div><div class="tw-text-[0.75rem] tw-text-tinta-lemah">Divisi Business Intelligence'
+        '</div></div></div></div></div>', unsafe_allow_html=True)
