@@ -71,8 +71,8 @@ div[data-testid="stMainBlockContainer"] > div > div[data-testid="stVerticalBlock
 section[data-testid="stSidebar"] {{ background: transparent; border: none; }}
 section[data-testid="stSidebar"] > div:first-child {{ margin: 16px; width: calc(100% - 32px); height: calc(100% - 32px);
       border-radius: 26px; background: linear-gradient(170deg, rgba(237,228,250,.72) 0%, rgba(251,245,234,.62) 100%); backdrop-filter: blur(26px) saturate(150%);
-      -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(255,255,255,.7);
-      box-shadow: 0 20px 50px -30px rgba(40,20,70,.5); }}
+      -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(107,47,160,.14);
+      box-shadow: 0 1px 2px rgba(60,30,90,.06), 0 12px 32px -12px rgba(60,30,90,.22); }}
 div[data-testid="stSidebarNav"] header, div[data-testid="stNavSectionHeader"] {{ font-size: .68rem !important;
       letter-spacing: .08em; color: #9A97A6 !important; text-transform: uppercase; }}
 a[data-testid="stSidebarNavLink"] {{ border-radius: 10px; margin: 1px 0; }}
@@ -85,7 +85,7 @@ div[data-testid="stMarkdownContainer"]:has(> .komponen) {{ margin-bottom: 0; }}
          text-transform: none; white-space: nowrap; direction: ltr; -webkit-font-feature-settings: 'liga';
          font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased; }}
 .kpi {{ transition: transform .15s ease, box-shadow .15s ease; }}
-.kpi:hover {{ transform: translateY(-2px); box-shadow: 0 10px 24px -16px rgba(60,30,90,.45); }}
+.kpi:hover {{ transform: translateY(-3px); box-shadow: 0 2px 4px rgba(60,30,90,.08), 0 20px 40px -14px rgba(60,30,90,.32) !important; }}
 .tip {{ position: relative; }}
 .tip .isi-tip {{ text-transform: none; visibility: hidden; opacity: 0; position: absolute; z-index: 30; right: 0; top: calc(100% + 6px);
       width: 15rem; padding: .65rem .8rem; border-radius: 12px; background: {TEKS}; color: #FFFFFF;
@@ -111,13 +111,14 @@ div[data-testid="stMarkdownContainer"]:has(> .komponen) {{ margin-bottom: 0; }}
 
 /* bagian */
 div[class*="st-key-bagian"] {{ background: linear-gradient(160deg, rgba(255,255,255,.88) 55%, rgba(251,243,230,.85) 100%); backdrop-filter: blur(24px) saturate(140%);
-      -webkit-backdrop-filter: blur(24px) saturate(140%); border: 1px solid rgba(255,255,255,.85);
-      border-radius: 24px; padding: 22px 26px 16px 26px; gap: .8rem; box-shadow: 0 18px 44px -30px rgba(40,20,70,.45); }}
+      -webkit-backdrop-filter: blur(24px) saturate(140%); border: 1px solid rgba(107,47,160,.14);
+      border-radius: 24px; padding: 22px 26px 16px 26px; gap: .8rem; box-shadow: 0 1px 2px rgba(60,30,90,.06), 0 12px 32px -12px rgba(60,30,90,.22); }}
 div[class*="st-key-atas"] {{ background: linear-gradient(100deg, rgba(237,228,250,.7) 0%, rgba(251,245,234,.6) 100%); backdrop-filter: blur(26px) saturate(150%);
-      -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(255,255,255,.7);
-      border-radius: 999px; padding: 10px 14px 10px 26px; box-shadow: 0 16px 40px -28px rgba(40,20,70,.5); }}
+      -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(107,47,160,.14);
+      border-radius: 999px; padding: 10px 14px 10px 26px; box-shadow: 0 1px 2px rgba(60,30,90,.06), 0 12px 32px -12px rgba(60,30,90,.22); }}
 .kaca {{ background: linear-gradient(150deg, rgba(237,228,250,.78) 0%, rgba(251,245,234,.72) 100%); backdrop-filter: blur(26px) saturate(150%);
-      -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(255,255,255,.75) !important; }}
+      -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(107,47,160,.14) !important;
+      box-shadow: 0 1px 2px rgba(60,30,90,.06), 0 12px 32px -12px rgba(60,30,90,.22); }}
 .sorot-denyut {{ animation: denyut 1.6s ease-in-out .8s 2; }}
 div[class*="st-key-bagian"] div[data-testid="stVerticalBlockBorderWrapper"] {{ border: none; }}
 
