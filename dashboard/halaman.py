@@ -74,6 +74,27 @@ def enam_bulan(df, kolom_tgl, kolom_nilai, agg="sum"):
     return [float(v) for v in g.values], [t.label_bulan(p.to_timestamp()) for p in g.index]
 
 
+CATATAN_LABA = ("Data hanya mencatat pendapatan. Biaya operasional tidak tersedia, jadi laba atau rugi tidak "
+                "bisa dihitung. Naik atau turunnya pendapatan dibandingkan dengan periode yang sama tahun sebelumnya.")
+
+
+def pertumbuhan(df, th):
+    tahun = sorted(df["arrival_year"].unique())
+    akhir = th if th is not None else tahun[-1]
+    if akhir - 1 not in tahun:
+        return ("Belum ada tahun sebelumnya untuk dibandingkan", False)
+    bln = lambda y: set(df.loc[df["arrival_year"] == y, "arrival_date"].dt.month)
+    sama = sorted(bln(akhir) & bln(akhir - 1))
+    if not sama:
+        return ("Belum ada periode yang bisa dibandingkan", False)
+    ini = df[(df["arrival_year"] == akhir) & df["arrival_date"].dt.month.isin(sama)]["total_revenue"].sum()
+    lalu = df[(df["arrival_year"] == akhir - 1) & df["arrival_date"].dt.month.isin(sama)]["total_revenue"].sum()
+    pct = (ini - lalu) / lalu * 100
+    rentang = f"{t.BULAN[sama[0] - 1]} sampai {t.BULAN[sama[-1] - 1]}"
+    arah = "naik" if pct >= 0 else "turun"
+    return (f"{'▲' if pct >= 0 else '▼'} {rentang} {akhir} {arah} {t.angka(abs(pct), 1)}% dari {akhir - 1}", pct < 0)
+
+
 def teratas(seri):
     puncak = seri.max()
     nama = [str(x) for x in seri[seri == puncak].index]
@@ -119,12 +140,14 @@ def ringkasan(d, info):
     t.ringkasan_atas(
         "Total Revenue", t.uang_ringkas(total), f"{t.angka(len(s))} booking",
         "Bagaimana kondisi Vistaland,", "dan apa yang perlu ditindaklanjuti?",
-        f"Revenue tertinggi pada {t.label_bulan(puncak_rev['bulan'])}. {crowd_taman.idxmax()} paling padat, "
+        f"Pendapatan tertinggi pada {t.label_bulan(puncak_rev['bulan'])}. {crowd_taman.idxmax()} paling padat, "
         f"dan promo Florida Resident paling banyak dipakai tidak sesuai aturan.",
-        [(f"Promo valid {t.persen(pvr)}", pvr is not None and pvr < 90),
-         (f"Crowd rata-rata {t.persen(o['crowd_level_pct'].mean())}", False),
+        [pertumbuhan(sales, th),
+         (f"Promo valid {t.persen(pvr)}", pvr is not None and pvr < 90),
+         (f"Kepadatan rata-rata {t.persen(o['crowd_level_pct'].mean())}", False),
          (f"Tunggu rata-rata {t.angka(w['avg_wait_minutes'].mean())} menit" if not w.empty else "Tunggu -", False)],
-        "Executive Leadership", "gambaran umum revenue, promo, crowd, dan waktu tunggu")
+        "Executive Leadership", "gambaran umum pendapatan, promo, kepadatan, dan waktu tunggu",
+        catatan=CATATAN_LABA)
 
     with t.papan():
         t.tiket("Revenue Mix (tiket)", t.persen(mix_tiket, 0),
@@ -135,7 +158,7 @@ def ringkasan(d, info):
                 sorot=pvr is not None and pvr < 90, tautan="promo", nama_tautan="Validitas Promo",
                 ikon_kpi="sell", definisi=DEF["Promo Validity Rate"], pesan_sorot="Di bawah 90%.")
         t.tiket("Average Crowd Level", t.persen(o["crowd_level_pct"].mean()),
-                f"Terpadat {crowd_taman.idxmax()}.", tautan="crowd", nama_tautan="Crowd",
+                f"Terpadat {crowd_taman.idxmax()}.", tautan="crowd", nama_tautan="Kepadatan",
                 ikon_kpi="groups", definisi=DEF["Average Crowd Level"])
         if w.empty:
             t.tiket("Average Wait Time", "-", "Tidak ada data.", ikon_kpi="schedule")
@@ -147,7 +170,7 @@ def ringkasan(d, info):
                     definisi=DEF["Average Wait Time"])
 
     with t.bagian("Bagaimana tren penjualan dari bulan ke bulan?"):
-        tab1, tab2 = st.tabs(["Revenue", "Jumlah booking"])
+        tab1, tab2 = st.tabs(["Pendapatan", "Jumlah booking"])
         for tab, kolom in [(tab1, "revenue"), (tab2, "booking")]:
             with tab:
                 g, teks = t.isi_bagian(True)
@@ -160,13 +183,12 @@ def ringkasan(d, info):
                         customdata=[[t.label_bulan(b), t.uang(r) if kolom == "revenue" else f"{t.angka(r)} booking"]
                                     for b, r in zip(bln["bulan"], bln[kolom])],
                         hovertemplate="%{customdata[0]}: %{customdata[1]}<extra></extra>"))
-                    fig = t.gaya(fig, 320, y="Revenue (juta USD)" if kolom == "revenue" else "Jumlah booking",
+                    fig = t.gaya(fig, 320, y="Pendapatan (juta USD)" if kolom == "revenue" else "Jumlah booking",
                                  legenda=False)
-                    tik = bln["bulan"].iloc[::3]
-                    fig.update_xaxes(tickvals=tik, ticktext=[t.label_bulan(b) for b in tik])
+                    fig.update_xaxes(tickvals=bln["bulan"], ticktext=t.sumbu_bulan(bln["bulan"]))
                     t.tampil(fig)
                 with teks:
-                    t.judul_grafik(f"{'Revenue' if kolom == 'revenue' else 'Jumlah booking'} per bulan")
+                    t.judul_grafik(f"{'Pendapatan' if kolom == 'revenue' else 'Jumlah booking'} per bulan")
                     if kolom == "revenue":
                         t.temuan(f"Puncak pada {t.label_bulan(puncak['bulan'])}, {t.uang(puncak['revenue'])}")
                     else:
@@ -181,15 +203,15 @@ def ringkasan(d, info):
         item.append(dict(
             judul="Promo Florida Resident dipakai tamu luar Florida",
             isi=f"{t.angka(len(fr_bad))} dari {t.angka(len(fr))} booking promo ini berasal dari tamu di luar "
-                f"Florida, dengan revenue {t.uang(fr_bad['total_revenue'].sum())}.",
+                f"Florida, dengan pendapatan {t.uang(fr_bad['total_revenue'].sum())}.",
             siapa="Revenue Management dan Marketing", tautan="promo", nama_tautan="Validitas Promo"))
     cb = o.groupby(o["full_date"].dt.month)["crowd_level_pct"].mean()
     item.append(dict(
-        judul=f"Crowd memuncak di bulan {t.BULAN[cb.idxmax() - 1]}",
-        isi=f"Rata-rata crowd tertinggi pada bulan {t.BULAN[cb.idxmax() - 1]} ({t.persen(cb.max())}) dan "
+        judul=f"Kepadatan memuncak di bulan {t.BULAN[cb.idxmax() - 1]}",
+        isi=f"Rata-rata kepadatan tertinggi pada bulan {t.BULAN[cb.idxmax() - 1]} ({t.persen(cb.max())}) dan "
             f"terendah pada bulan {t.BULAN[cb.idxmin() - 1]} ({t.persen(cb.min())}). Bisa dipakai untuk "
             f"menyusun jadwal staf.",
-        siapa="Park Operations", tautan="crowd", nama_tautan="Crowd"))
+        siapa="Park Operations", tautan="crowd", nama_tautan="Kepadatan"))
     if not w.empty:
         n60 = int((w["avg_wait_minutes"] >= 60).sum())
         item.append(dict(
@@ -205,7 +227,7 @@ def ringkasan(d, info):
         st.session_state["rk_pilih"] = daftar[0]
     with t.bagian("Bagaimana kondisi tiap taman?",
                   "Klik batang taman atau baris tabel untuk mengganti taman yang dirinci."):
-        tab1, tab2 = st.tabs(["Crowd per taman", "Tabel ringkasan"])
+        tab1, tab2 = st.tabs(["Kepadatan per taman", "Tabel ringkasan"])
         with tab1:
             teks, g = t.isi_bagian(False)
             pilih = st.session_state["rk_pilih"]
@@ -216,11 +238,11 @@ def ringkasan(d, info):
                     marker_color=[t.UTAMA if k == pilih else t.KONTEKS for k in ct.index],
                     text=[t.persen(v) for v in ct.values], textposition="outside", cliponaxis=False,
                     textfont_color=t.TEKS, hovertemplate="%{y}: %{x:.1f}%<br>Klik untuk merinci<extra></extra>"))
-                fig = t.gaya(fig, 300, x="Average Crowd Level (%)", legenda=False, sumbu_nilai="x")
+                fig = t.gaya(fig, 300, x="Rata-rata kepadatan (%)", legenda=False, sumbu_nilai="x")
                 fig.update_xaxes(range=[0, 100])
                 t.tampil(fig, key="rk_grafik_taman", on_select=_pilih_taman_grafik, selection_mode="points")
             with teks:
-                t.judul_grafik("Average Crowd Level per taman")
+                t.judul_grafik("rata-rata kepadatan per taman")
                 t.temuan(f"{teratas(crowd_taman.round(1))} paling padat")
                 t.catatan(f"Batang ungu adalah taman yang sedang dirinci ({pilih}). Rata-rata semua taman "
                           f"{t.persen(o['crowd_level_pct'].mean())}. Skala tetap 0 sampai 100.")
@@ -229,19 +251,19 @@ def ringkasan(d, info):
                 tabel.drop(columns=["crowd_angka"]), hide_index=True, width="stretch",
                 on_select=lambda: _pilih_taman_tabel(daftar), selection_mode="single-row", key="rk_tabel_taman",
                 column_config={
-                    "Rata-rata crowd": st.column_config.ProgressColumn("Crowd", min_value=0, max_value=100,
+                    "Rata-rata kepadatan": st.column_config.ProgressColumn("Kepadatan", min_value=0, max_value=100,
                                                                        format="%.1f%%"),
                     "Antrean rata-rata terlama": st.column_config.TextColumn("Wahana antrean terlama"),
                 })
-            t.catatan("Selisih hujan adalah rata-rata crowd hari hujan dikurangi hari tidak hujan, bukan bukti "
+            t.catatan("Selisih hujan adalah rata-rata kepadatan hari hujan dikurangi hari tidak hujan, bukan bukti "
                       "sebab-akibat. Klik judul kolom untuk mengurutkan.")
         rincian_taman(st.session_state["rk_pilih"], o, w)
 
 
 def tabel_taman(o, w):
-    crowd = o.groupby("park_name")["crowd_level_pct"].mean().sort_values(ascending=False)
+    kepadatan = o.groupby("park_name")["crowd_level_pct"].mean().sort_values(ascending=False)
     baris = []
-    for taman, nilai in crowd.items():
+    for taman, nilai in kepadatan.items():
         ot = o[o["park_name"] == taman]
         per_bln = ot.groupby(ot["full_date"].dt.to_period("M"))["crowd_level_pct"].mean()
         hujan = ot.loc[ot["is_rainy"], "crowd_level_pct"].mean() - ot.loc[~ot["is_rainy"], "crowd_level_pct"].mean()
@@ -249,7 +271,7 @@ def tabel_taman(o, w):
         lama = "-" if wt.empty else wt.loc[wt["avg_wait_minutes"].idxmax(), "ride_name"]
         baris.append({
             "Taman": taman,
-            "Rata-rata crowd": round(nilai, 1),
+            "Rata-rata kepadatan": round(nilai, 1),
             "crowd_angka": nilai,
             "Bulan terpadat": t.label_bulan(per_bln.idxmax().to_timestamp()),
             "Selisih saat hujan": t.poin(hujan),
@@ -266,19 +288,21 @@ def rincian_taman(taman, o, w):
     html_judul = (f'<div class="tw-mt-2 tw-flex tw-items-center tw-gap-2 tw-text-[1rem] tw-font-bold tw-text-tinta">'
                   f'Rincian <span class="tw-rounded-full tw-bg-ungu-50 tw-px-3 tw-py-0.5 tw-text-ungu-700">{taman}</span></div>')
     t.html(html_judul)
-    kiri, kanan = st.columns(2, gap="large")
+    kiri, kanan = st.container(), st.container()
+    sub = '<div class="tw-mt-2 tw-text-[0.9rem] tw-font-semibold tw-text-tinta-lemah">{}</div>'
     with kiri:
-        t.judul_grafik("Crowd per bulan")
+        t.html(sub.format("Kepadatan per bulan"))
         cb = ot.groupby(ot["full_date"].dt.to_period("M"))["crowd_level_pct"].mean()
         fig = go.Figure(go.Bar(x=[t.label_bulan(p.to_timestamp()) for p in cb.index], y=cb.values,
                                marker_color=[t.UTAMA if v == cb.max() else t.UTAMA_MUDA for v in cb.values],
                                marker_cornerradius=4, hovertemplate="%{x}: %{y:.1f}%<extra></extra>"))
         fig = t.gaya(fig, 260, legenda=False)
-        fig.update_yaxes(range=[0, 100], title_text="Crowd (%)")
-        fig.update_xaxes(tickangle=-45)
+        fig.update_yaxes(range=[0, 100], title_text="Kepadatan (%)")
+        fig.update_xaxes(tickvals=[t.label_bulan(p.to_timestamp()) for p in cb.index],
+                         ticktext=t.sumbu_bulan([p.to_timestamp() for p in cb.index]), tickangle=0)
         t.tampil(fig)
     with kanan:
-        t.judul_grafik("5 wahana dengan antrean terlama")
+        t.html(sub.format("5 wahana dengan antrean terlama"))
         if wt.empty:
             t.catatan("Tidak ada data waktu tunggu untuk taman ini.")
         else:
@@ -293,7 +317,7 @@ def rincian_taman(taman, o, w):
             t.tampil(fig)
 
 
-# penjualan dan revenue
+# penjualan dan pendapatan
 DIMENSI = {
     "Sales channel": "sales_channel",
     "Segmen tamu": "customer_segment",
@@ -310,7 +334,7 @@ def penjualan(d, info):
     sales = d["sales"]
     ch_all = sorted(sales["sales_channel"].unique())
     rs_all = sorted(sales["resort_category"].unique())
-    with t.bar_atas("Penjualan & Revenue", info) as (tengah, lain):
+    with t.bar_atas("Penjualan & Pendapatan", info) as (tengah, lain):
         th = filter_tahun(tengah, "pj_tahun", sorted(sales["arrival_year"].unique()))
         with lain:
             ch = st.multiselect("Sales channel", ch_all, default=ch_all, key="pj_ch")
@@ -326,14 +350,16 @@ def penjualan(d, info):
     ch_sum = s.groupby("sales_channel")["total_revenue"].sum()
     t.ringkasan_atas(
         "Total Revenue", t.uang_ringkas(total), f"{t.angka(len(s))} booking",
-        "Dari mana revenue Vistaland berasal,", "dan kapan paling tinggi?",
-        f"{ch_sum.idxmax()} menyumbang revenue terbesar ({t.persen(ch_sum.max() / total * 100)}). "
+        "Dari mana pendapatan Vistaland berasal,", "dan kapan paling tinggi?",
+        f"{ch_sum.idxmax()} menyumbang pendapatan terbesar ({t.persen(ch_sum.max() / total * 100)}). "
         f"Rata-rata per booking tertinggi ada di segmen {seg.idxmax()}.",
-        [(f"Tiket {t.persen(s['ticket_revenue'].sum() / total * 100, 0)}", False),
+        [pertumbuhan(sales[sales["sales_channel"].isin(ch) & sales["resort_category"].isin(rs)], th),
+         (f"Tiket {t.persen(s['ticket_revenue'].sum() / total * 100, 0)}", False),
          (f"Hotel {t.persen(s['hotel_revenue'].sum() / total * 100, 0)}", False),
          (f"Add-on {t.persen(s['addon_revenue'].sum() / total * 100, 0)}", False)],
         "Revenue Management & Sales, Finance, Resort",
-        "Analisis 1 (tren dan komposisi revenue) dan Analisis 2 (channel, segmen, paket)")
+        "Analisis 1 (tren dan komposisi pendapatan) dan Analisis 2 (channel, segmen, paket)",
+        catatan=CATATAN_LABA)
 
     with t.papan():
         t.tiket("Total Revenue", t.uang_ringkas(total), f"Dari {t.angka(len(s))} booking.",
@@ -349,19 +375,20 @@ def penjualan(d, info):
                 f"add-on {t.persen(s['addon_revenue'].sum() / total * 100, 0)}.", ikon_kpi="donut_large",
                 definisi=DEF["Revenue Mix"])
 
-    with t.bagian("Kapan revenue paling tinggi?"):
+    with t.bagian("Kapan pendapatan paling tinggi?"):
         tab1, tab2 = st.tabs(["Per bulan", "Per kuartal"])
         for tab, kode, per in [(tab1, "M", "Bulan"), (tab2, "Q", "Kuartal")]:
             with tab:
                 g = (s.assign(periode=s["arrival_date"].dt.to_period(kode))
                       .groupby("periode")[["ticket_revenue", "hotel_revenue", "addon_revenue"]].sum())
+                tgl = [p.to_timestamp() for p in g.index]
                 g.index = [(t.label_bulan(p.to_timestamp()) if kode == "M" else f"K{p.quarter} {p.year}")
                            for p in g.index]
                 g.columns = ["Tiket", "Hotel", "Add-on"]
                 jml = g.sum(axis=1)
                 gr, teks = t.isi_bagian(True)
                 with teks:
-                    t.judul_grafik(f"Revenue per {per.lower()}")
+                    t.judul_grafik(f"Pendapatan per {per.lower()}")
                     t.temuan(f"Tertinggi pada {jml.idxmax()}, {t.uang(jml.max())}")
                     bentuk = st.segmented_control("Bentuk grafik", ["Total", "Komponen"], default="Total",
                                                   key=f"pj_bentuk_{kode}") or "Total"
@@ -375,24 +402,26 @@ def penjualan(d, info):
                                      color_discrete_map=t.WARNA_KOMPONEN,
                                      category_orders={"komponen": ["Tiket", "Hotel", "Add-on"]})
                         fig.update_traces(hovertemplate="%{x}<br>%{fullData.name}: $%{y:,.0f}<extra></extra>")
-                        fig = t.gaya(fig, 340, y="Revenue (USD)")
+                        fig = t.gaya(fig, 340, y="Pendapatan (USD)")
                     else:
                         fig = go.Figure(go.Bar(x=jml.index, y=jml.values, marker_cornerradius=5,
                                                marker_color=[t.UTAMA if v == jml.max() else t.KONTEKS for v in jml.values],
                                                hovertemplate="%{x}: $%{y:,.0f}<extra></extra>"))
-                        fig = t.gaya(fig, 340, y="Revenue (USD)", legenda=False)
+                        fig = t.gaya(fig, 340, y="Pendapatan (USD)", legenda=False)
+                    if kode == "M":
+                        fig.update_xaxes(tickvals=list(g.index), ticktext=t.sumbu_bulan(tgl), tickangle=0)
                     t.tampil(fig)
                     t.tabel_angka(g.assign(Total=jml).map(t.uang))
 
-    with t.bagian("Siapa penyumbang revenue terbesar?"):
+    with t.bagian("Siapa penyumbang pendapatan terbesar?"):
         teks, gr = t.isi_bagian(False)
         with teks:
             dim = st.pills("Bandingkan menurut", list(DIMENSI), default=list(DIMENSI)[0],
                            key="pj_dim") or list(DIMENSI)[0]
-            ukuran = st.pills("Ukuran", ["Total revenue", "Rata-rata per booking"], default="Total revenue",
-                              key="pj_uk") or "Total revenue"
+            ukuran = st.pills("Ukuran", ["Total pendapatan", "Rata-rata per booking"], default="Total pendapatan",
+                              key="pj_uk") or "Total pendapatan"
             kol = DIMENSI[dim]
-            agg = "sum" if ukuran == "Total revenue" else "mean"
+            agg = "sum" if ukuran == "Total pendapatan" else "mean"
             b = s.groupby(kol)["total_revenue"].agg(agg).reset_index()
             b[kol] = b[kol].astype(str)
             atas = b.loc[b["total_revenue"].idxmax()]
@@ -408,13 +437,13 @@ def penjualan(d, info):
             fig.update_xaxes(title_text=f"{ukuran} (USD)")
             t.tampil(fig)
 
-    with t.bagian("Bagaimana komposisi revenue tiap kategori resort?"):
+    with t.bagian("Bagaimana komposisi pendapatan tiap kategori resort?"):
         gr, teks = t.isi_bagian(True)
         m = s.groupby("resort_category")[["ticket_revenue", "hotel_revenue", "addon_revenue"]].sum()
         m.columns = ["Tiket", "Hotel", "Add-on"]
         mp = m.div(m.sum(axis=1), axis=0) * 100
         with teks:
-            t.judul_grafik("Revenue Mix per kategori resort")
+            t.judul_grafik("komposisi pendapatan per kategori resort")
             t.temuan(f"Porsi hotel paling besar di kategori {mp['Hotel'].idxmax()} ({t.persen(mp['Hotel'].max(), 0)})")
             mode = st.segmented_control("Tampilkan sebagai", ["Persen", "USD"], default="Persen",
                                         key="pj_mix") or "Persen"
@@ -429,7 +458,7 @@ def penjualan(d, info):
             fig.update_traces(textposition="inside", insidetextanchor="middle", textangle=0,
                               hovertemplate="%{y} %{fullData.name}: %{x:,.1f}<extra></extra>")
             fig.for_each_trace(lambda tr: tr.update(textfont_color=t.TEKS_KOMPONEN.get(tr.name, t.TEKS)))
-            fig = t.gaya(fig, 300, x="Porsi revenue (%)" if mode == "Persen" else "Revenue (USD)", sumbu_nilai="x")
+            fig = t.gaya(fig, 300, x="Porsi pendapatan (%)" if mode == "Persen" else "Pendapatan (USD)", sumbu_nilai="x")
             if mode == "Persen":
                 fig.update_xaxes(range=[0, 100])
             t.tampil(fig)
@@ -437,13 +466,13 @@ def penjualan(d, info):
     with t.bagian("Dari state mana tamu berasal?"):
         teks, gr = t.isi_bagian(False)
         with teks:
-            uk_state = st.segmented_control("Ukuran", ["Revenue", "Jumlah booking"], default="Revenue",
-                                            key="pj_state") or "Revenue"
-            if uk_state == "Revenue":
+            uk_state = st.segmented_control("Ukuran", ["Pendapatan", "Jumlah booking"], default="Pendapatan",
+                                            key="pj_state") or "Pendapatan"
+            if uk_state == "Pendapatan":
                 per_state = s.groupby("customer_state")["total_revenue"].sum().sort_values(ascending=False)
                 label = [t.uang(v) for v in per_state.values]
-                t.judul_grafik("Revenue menurut state asal tamu")
-                t.temuan(f"Tamu asal {teratas(per_state)} menghasilkan revenue terbesar")
+                t.judul_grafik("Pendapatan menurut state asal tamu")
+                t.temuan(f"Tamu asal {teratas(per_state)} menghasilkan pendapatan terbesar")
             else:
                 per_state = s.groupby("customer_state").size().sort_values(ascending=False)
                 label = [t.angka(v) for v in per_state.values]
@@ -485,7 +514,7 @@ def promo(d, info):
     t.ringkasan_atas(
         "Promo Validity Rate", t.persen(pvr), "Di bawah 90%" if pvr < 90 else "Aman",
         "Berapa booking promo yang valid,", "dan mana yang perlu ditinjau?",
-        f"{t.angka(len(bad))} booking berpromo tidak sesuai aturan, dengan revenue "
+        f"{t.angka(len(bad))} booking berpromo tidak sesuai aturan, dengan pendapatan "
         f"{t.uang(bad['total_revenue'].sum())}. Semuanya berasal dari promo Florida Resident.",
         [(f"{t.angka(len(bad))} perlu ditinjau", len(bad) > 0),
          (f"Florida Resident valid {t.persen(fr_rate)}", fr_rate is not None and fr_rate < 90)],
@@ -499,14 +528,14 @@ def promo(d, info):
         t.tiket("Valid khusus Florida Resident", t.persen(fr_rate),
                 f"{t.angka(int(fr['promo_valid_flag'].sum()))} dari {t.angka(len(fr))} booking.",
                 sorot=fr_rate is not None and fr_rate < 90, ikon_kpi="location_on",
-                definisi="Promo Validity Rate yang dihitung khusus untuk promo Florida Resident.",
+                definisi="Tingkat promo valid yang dihitung khusus untuk promo Florida Resident.",
                 pesan_sorot="Di bawah 90%.")
         t.tiket("Booking perlu ditinjau", t.angka(len(bad)), "Promo tidak sesuai aturan.",
                 sorot=len(bad) > 0, ikon_kpi="fact_check",
                 definisi="Booking berpromo yang tidak memenuhi aturan promo (promo_valid_flag = 0).")
         t.tiket("Revenue booking perlu ditinjau", t.uang_ringkas(bad["total_revenue"].sum()),
-                f"{t.persen(bad['total_revenue'].sum() / s['total_revenue'].sum() * 100)} dari total revenue.",
-                ikon_kpi="payments", definisi="Jumlah total revenue dari booking yang perlu ditinjau.")
+                f"{t.persen(bad['total_revenue'].sum() / s['total_revenue'].sum() * 100)} dari total pendapatan.",
+                ikon_kpi="payments", definisi="Jumlah total pendapatan dari booking yang perlu ditinjau.")
 
     with t.bagian("Promo mana yang bermasalah?"):
         gr, teks = t.isi_bagian(True)
@@ -580,13 +609,13 @@ def promo(d, info):
             "promotion": "Promo",
             "sales_channel": "Channel",
             "resort_category": "Resort",
-            "total_revenue": st.column_config.NumberColumn("Revenue (USD)", format="%.2f"),
+            "total_revenue": st.column_config.NumberColumn("Pendapatan (USD)", format="%.2f"),
         })
         t.catatan("Aturan validitas (T06 pada ETL): promo Florida Resident hanya valid kalau state asal tamu "
                   "adalah FL. Promo lain tidak punya syarat state sehingga dianggap valid.")
 
 
-# crowd dan operasional
+# kepadatan dan operasional
 KONDISI = [
     ("Akhir pekan", "is_weekend"),
     ("Hari libur", "is_holiday"),
@@ -601,7 +630,7 @@ def crowd(d, info):
     t.atur_aksen("crowd")
     ops = d["ops"]
     tm_all = sorted(ops["park_name"].unique())
-    with t.bar_atas("Crowd & Operasional", info) as (tengah, lain):
+    with t.bar_atas("Kepadatan & Operasional", info) as (tengah, lain):
         th = filter_tahun(tengah, "cr_tahun", sorted(ops["year"].unique()))
         with lain:
             tm = st.multiselect("Taman", tm_all, default=tm_all, key="cr_taman")
@@ -620,13 +649,13 @@ def crowd(d, info):
     t.ringkasan_atas(
         "Average Crowd Level", t.persen(o["crowd_level_pct"].mean()), f"{t.angka(len(o))} hari-taman",
         "Taman mana yang paling padat,", "dan kapan?",
-        f"{ct.idxmax()} paling padat hampir sepanjang periode. Saat hujan, crowd berubah "
+        f"{ct.idxmax()} paling padat hampir sepanjang periode. Saat hujan, kepadatan berubah "
         f"{t.poin(hujan - kering)} dibanding hari biasa.",
         [(f"Bulan terpadat {t.label_bulan(tgl.idxmax().to_timestamp())}", False),
          (f"Jam buka {t.angka(jam, 1)} jam/hari", False),
          (f"Hujan {t.poin(hujan - kering)}", (hujan - kering) < 0)],
         "Park Operations, Guest Experience",
-        "Analisis 4 (taman mana yang paling padat dan bagaimana kondisi hari memengaruhi crowd)")
+        "Analisis 4 (taman mana yang paling padat dan bagaimana kondisi hari memengaruhi kepadatan)")
 
     with t.papan():
         t.tiket("Average Crowd Level", t.persen(o["crowd_level_pct"].mean()),
@@ -639,7 +668,7 @@ def crowd(d, info):
                 definisi=DEF["Operating Minutes"])
         t.tiket("Bulan terpadat", t.label_bulan(tgl.idxmax().to_timestamp()),
                 f"Rata-rata {t.persen(tgl.max())}.", ikon_kpi="calendar_month",
-                definisi="Bulan dengan Average Crowd Level tertinggi pada filter ini.")
+                definisi="Bulan dengan rata-rata kepadatan tertinggi pada filter ini.")
 
     urut = ct.sort_values().index.tolist()
     with t.bagian("Taman mana yang paling padat?"):
@@ -651,6 +680,7 @@ def crowd(d, info):
                            .groupby(["park_name", "k"])["crowd_level_pct"].mean().reset_index())
                     piv = hm.pivot(index="park_name", columns="k", values="crowd_level_pct").reindex(urut)
                     label_x = [t.label_bulan(c) for c in piv.columns]
+                    tik = t.sumbu_bulan(piv.columns)
                     gr, teks = t.isi_bagian(True, (3, 1))
                 else:
                     hm = (o.assign(k=o["day_of_week"].map(t.HARI).fillna(o["day_of_week"]))
@@ -658,9 +688,10 @@ def crowd(d, info):
                     piv = (hm.pivot(index="park_name", columns="k", values="crowd_level_pct").reindex(urut)
                              .reindex(columns=[h for h in t.URUTAN_HARI if h in set(hm["k"])]))
                     label_x = list(piv.columns)
+                    tik = label_x
                     gr, teks = t.isi_bagian(True, (2, 1))
                 with teks:
-                    t.judul_grafik(f"Crowd level per taman per {sumbu.lower()}")
+                    t.judul_grafik(f"Kepadatan per taman per {sumbu.lower()}")
                     t.temuan(f"{urut[-1]} paling padat")
                     angka_on = st.toggle("Tampilkan angka di kotak", value=True, key=f"cr_angka_{sumbu}")
                     skala = "".join(f'<span class="tw-h-2.5 tw-flex-1" style="background:{c}"></span>'
@@ -673,10 +704,12 @@ def crowd(d, info):
                     fig = go.Figure(go.Heatmap(
                         z=piv.values, x=label_x, y=piv.index, colorscale=t.SKALA, zmin=0, zmax=100, xgap=3, ygap=3,
                         showscale=False, texttemplate="%{z:.0f}" if angka_on else "", textfont=dict(size=11),
-                        hovertemplate="%{y}<br>%{x}: crowd %{z:.1f}<extra></extra>"))
-                    t.tampil(t.gaya(fig, 110 + 56 * len(urut), legenda=False, sumbu_nilai="none"))
+                        hovertemplate="%{y}<br>%{x}: kepadatan %{z:.1f}<extra></extra>"))
+                    fig = t.gaya(fig, 120 + 56 * len(urut), legenda=False, sumbu_nilai="none")
+                    fig.update_xaxes(tickvals=label_x, ticktext=tik, tickangle=0)
+                    t.tampil(fig)
 
-    with t.bagian("Apa pengaruh kondisi hari terhadap crowd?"):
+    with t.bagian("Apa pengaruh kondisi hari terhadap kepadatan?"):
         tab1, tab2 = st.tabs(["Kondisi hari", "Hujan per taman"])
         with tab1:
             teks, gr = t.isi_bagian(False)
@@ -698,8 +731,8 @@ def crowd(d, info):
                     kd["selisih"] = kd["Ya"] - kd["Tidak"]
                     besar = kd.loc[kd["selisih"].abs().idxmax()]
                     arah = "naik" if besar["selisih"] > 0 else "turun"
-                    t.judul_grafik("Crowd saat kondisi terjadi (Ya) dan tidak (Tidak)")
-                    t.temuan(f"Saat {besar['kondisi'].lower()}, crowd {arah} {t.angka(abs(besar['selisih']), 1)} poin",
+                    t.judul_grafik("Kepadatan saat kondisi terjadi (Ya) dan tidak (Tidak)")
+                    t.temuan(f"Saat {besar['kondisi'].lower()}, kepadatan {arah} {t.angka(abs(besar['selisih']), 1)} poin",
                              negatif=besar["selisih"] < 0)
                     t.catatan("Perbandingan rata-rata, bukan bukti sebab-akibat.")
             with gr:
@@ -713,7 +746,7 @@ def crowd(d, info):
                     fig.update_traces(hovertemplate="%{y} (%{fullData.name}): %{x:.1f}%<extra></extra>",
                                       textposition="outside", cliponaxis=False, textfont_size=11,
                                       textfont_color=t.TEKS, marker_cornerradius=4)
-                    fig = t.gaya(fig, 90 + 60 * len(kd), x="Rata-rata crowd level (%)", sumbu_nilai="x")
+                    fig = t.gaya(fig, 90 + 60 * len(kd), x="Rata-rata kepadatan (%)", sumbu_nilai="x")
                     fig.update_xaxes(range=[0, kl["crowd"].max() * 1.25])
                     t.tampil(fig)
         with tab2:
@@ -734,13 +767,13 @@ def crowd(d, info):
                                       for v in rd["selisih"]],
                         text=[t.poin(v) for v in rd["selisih"]], textposition="outside", cliponaxis=False,
                         textfont_color=t.TEKS, hovertemplate="%{y}: %{x:+.1f} poin<br>Klik untuk angka lengkap<extra></extra>"))
-                    fig = t.gaya(fig, 300, x="Selisih crowd hujan dan tidak hujan (poin)", legenda=False, sumbu_nilai="x")
+                    fig = t.gaya(fig, 300, x="Selisih kepadatan hujan dan tidak hujan (poin)", legenda=False, sumbu_nilai="x")
                     batas = rd["selisih"].abs().max() * 1.5
                     fig.update_xaxes(range=[min(0, rd["selisih"].min()) - batas * 0.25 if rd["selisih"].min() < 0 else 0,
                                             max(0, rd["selisih"].max()) + batas * 0.25 if rd["selisih"].max() > 0 else 0])
                     t.tampil(fig, key="cr_hujan", on_select="rerun", selection_mode="points")
                 with teks:
-                    t.judul_grafik("Rainy-Day Crowd Difference per taman")
+                    t.judul_grafik("selisih kepadatan saat hujan per taman")
                     t.temuan(f"{low['park_name']} paling turun saat hujan ({t.poin(low['selisih'])})", negatif=True)
                     dipilih = titik("cr_hujan", "y")
                     if dipilih:
@@ -748,7 +781,7 @@ def crowd(d, info):
                         t.html(f'<div class="tw-rounded-xl tw-bg-[#F7F6F9] tw-px-3 tw-py-2 tw-text-[0.86rem] tw-text-tinta">'
                                f'<b>{dipilih}</b>: hujan {t.persen(r[True])}, tidak hujan {t.persen(r[False])}.</div>')
                     else:
-                        t.catatan("Klik batang taman untuk melihat crowd saat hujan dan tidak hujan.")
+                        t.catatan("Klik batang taman untuk melihat kepadatan saat hujan dan tidak hujan.")
 
     with t.bagian("Bagaimana operasional hariannya?"):
         tab1, tab2 = st.tabs(["Hari dalam minggu", "Jam buka"])
@@ -760,7 +793,7 @@ def crowd(d, info):
                 oh = o if taman_hari == "Semua taman" else o[o["park_name"] == taman_hari]
                 hr = (oh.assign(hari=oh["day_of_week"].map(t.HARI).fillna(oh["day_of_week"]))
                         .groupby("hari")["crowd_level_pct"].mean().reindex(t.URUTAN_HARI).dropna())
-                t.judul_grafik("Crowd menurut hari")
+                t.judul_grafik("Kepadatan menurut hari")
                 t.temuan(f"Paling tinggi pada hari {teratas(hr.round(1))}")
             with gr:
                 fig = go.Figure(go.Bar(x=hr.index, y=hr.values, marker_cornerradius=6,
@@ -784,7 +817,7 @@ def crowd(d, info):
                 om["nilai"] = om["operating_minutes_observed"] / bagi
                 atas = om.loc[om["nilai"].idxmax()]
                 with teks:
-                    t.judul_grafik("Operating Minutes per taman")
+                    t.judul_grafik("lama taman buka per taman")
                     t.temuan(f"{atas['park_name']} buka paling lama, {t.angka(atas['nilai'], des)} {akhiran}/hari")
                     t.catatan("Hanya data asli. Hari yang jamnya kosong di sumber tidak dihitung.")
                 with gr:
@@ -920,12 +953,12 @@ def waktu_tunggu(d, info):
 # kamus kpi dan data
 def kamus(d, info):
     t.atur_aksen("kamus")
-    with t.bar_atas("Kamus KPI & Data", info, filter_lain=False) as (tengah, _):
-        cari = tengah.text_input("Cari KPI", placeholder="Contoh: crowd, revenue, wait", key="km_cari",
+    with t.bar_atas("Bantuan", info, filter_lain=False) as (tengah, _):
+        cari = tengah.text_input("Cari KPI", placeholder="Contoh: kepadatan, pendapatan, tunggu", key="km_cari",
                                  icon=":material/search:", label_visibility="collapsed")
     t.ringkasan_atas(
         "Jumlah KPI", str(len(KAMUS)), "5 halaman analisis",
-        "Apa arti setiap angka,", "dan dari mana datanya?",
+        "Bingung membaca angka?", "Cari artinya di sini.",
         f"Semua KPI dihitung dari data mart. Data terakhir diperbarui {t.waktu_orlando(info.get('mart_diperbarui'))}.",
         [(info["keterangan"], False)], "semua pengguna dashboard",
         "arti setiap angka, asal datanya, dan kapan data terakhir diperbarui")
@@ -938,20 +971,20 @@ def kamus(d, info):
         kiri, kanan = st.columns(2, gap="large")
         for i, (_, r) in enumerate(df.iterrows()):
             with (kiri if i % 2 == 0 else kanan):
-                with st.expander(f"**{r['KPI']}**", icon=":material/insights:"):
+                with st.expander(f"**{t.LABEL.get(r['KPI'], (r['KPI'],))[0]}** ({r['KPI']})", icon=":material/insights:"):
                     st.markdown(f"{r['Arti']}.  \n**Cara hitung:** `{r['Cara hitung']}`  \n"
                                 f"**Sumber:** {r['Sumber']}  \n**Dipakai di halaman:** {r['Halaman']}")
     with t.bagian("Apa yang perlu diketahui tentang datanya?"):
         teks, tabel = t.isi_bagian(True, (1, 1))
         with teks:
             st.markdown(
-                "- Data berasal dari tiga sumber: booking (5.000 baris), kalender crowd harian, dan statistik "
+                "- Data berasal dari tiga sumber: booking (5.000 baris), kalender kepadatan harian, dan statistik "
                 "waktu tunggu tahunan, yang sudah lewat ETL dan validasi.\n"
                 "- Mata uang tidak tercantum di sumber dan diasumsikan USD.\n"
-                "- Crowd level adalah indeks dari sumber, bukan jumlah pengunjung.\n"
+                "- Kepadatan adalah indeks dari sumber, bukan jumlah pengunjung.\n"
                 "- Nama asli taman di sumber disimpan di kolom source_park_name untuk audit.\n"
                 "- Jam operasional yang kosong diisi median saat ETL, tetapi tidak dihitung pada KPI "
-                "Operating Minutes.\n"
+                "lama taman buka.\n"
                 "- Waktu tunggu hanya satu nilai per wahana per tahun, dan data 2026 belum satu tahun penuh.")
         with tabel:
             s, o, w = d["sales"], d["ops"], d["wait"]
@@ -961,7 +994,7 @@ def kamus(d, info):
                 ("Hasil validasi terakhir", info.get("status_validasi") or "-"),
                 ("Booking", f"{t.angka(len(s))} baris, {s['arrival_date'].min():%d/%m/%Y} sampai "
                             f"{s['arrival_date'].max():%d/%m/%Y}"),
-                ("Crowd harian", f"{t.angka(len(o))} baris, {o['full_date'].min():%d/%m/%Y} sampai "
+                ("Kepadatan harian", f"{t.angka(len(o))} baris, {o['full_date'].min():%d/%m/%Y} sampai "
                                  f"{o['full_date'].max():%d/%m/%Y}"),
                 ("Waktu tunggu", f"{t.angka(len(w))} baris, tahun "
                                  f"{', '.join(str(x) for x in sorted(w['year'].unique()))}"),

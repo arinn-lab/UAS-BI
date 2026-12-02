@@ -29,6 +29,31 @@ TEKS_KOMPONEN = {"Tiket": "#FFFFFF", "Hotel": TEKS, "Add-on": TEKS}
 SKALA = [[0, "#FBF6F9"], [0.2, "#F3DCE6"], [0.4, "#E7B3C4"], [0.6, "#D17F9C"], [0.8, "#A3264A"],
          [1, "#6A1530"]]
 
+# label kpi
+LABEL = {
+    "Total Revenue": ("Total pendapatan", "Total Revenue"),
+    "Revenue Mix (tiket)": ("Porsi pendapatan tiket", "Revenue Mix"),
+    "Revenue Mix": ("Komposisi pendapatan", "Revenue Mix"),
+    "Average Revenue per Booking": ("Pendapatan rata-rata per booking", "Average Revenue per Booking"),
+    "Revenue per Tamu": ("Pendapatan per tamu", "Revenue per Tamu"),
+    "Promo Validity Rate": ("Tingkat promo valid", "Promo Validity Rate"),
+    "Valid khusus Florida Resident": ("Promo Florida Resident yang valid", ""),
+    "Revenue booking perlu ditinjau": ("Pendapatan dari booking yang perlu ditinjau", ""),
+    "Average Crowd Level": ("Rata-rata kepadatan", "Average Crowd Level"),
+    "Rainy-Day Crowd Difference": ("Selisih kepadatan saat hujan", "Rainy-Day Crowd Difference"),
+    "Operating Minutes": ("Lama taman buka", "Operating Minutes"),
+    "Average Wait Time": ("Rata-rata waktu tunggu", "Average Wait Time"),
+    "Max Wait Time": ("Waktu tunggu terlama", "Max Wait Time"),
+}
+
+
+def nama_kpi(label):
+    utama, resmi = LABEL.get(label, (label, ""))
+    kecil = (f'<span class="tw-block tw-text-[0.72rem] tw-font-medium tw-italic tw-text-tinta-lemah">{resmi}</span>'
+             if resmi else "")
+    return utama, kecil
+
+
 # label waktu
 BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 HARI = {"Monday": "Senin", "Tuesday": "Selasa", "Wednesday": "Rabu", "Thursday": "Kamis",
@@ -68,7 +93,7 @@ div[data-testid="stMainBlockContainer"] > div > div[data-testid="stVerticalBlock
 *::-webkit-scrollbar-thumb {{ background: #D6D1DE; border-radius: 99px; }}
 
 /* sidebar */
-section[data-testid="stSidebar"] {{ background: transparent; border: none; }}
+section[data-testid="stSidebar"] {{ background: transparent; border: none; min-width: 318px !important; max-width: 318px !important; }}
 section[data-testid="stSidebar"] > div:first-child {{ margin: 16px; width: calc(100% - 32px); height: calc(100% - 32px);
       border-radius: 26px; background: linear-gradient(170deg, rgba(237,228,250,.72) 0%, rgba(251,245,234,.62) 100%); backdrop-filter: blur(26px) saturate(150%);
       -webkit-backdrop-filter: blur(26px) saturate(150%); border: 1px solid rgba(107,47,160,.14);
@@ -92,7 +117,7 @@ div[data-testid="stMarkdownContainer"]:has(> .komponen) {{ margin-bottom: 0; }}
       font-size: .78rem; line-height: 1.45; font-weight: 500; transition: opacity .15s ease; }}
 .tip:hover .isi-tip {{ visibility: visible; opacity: 1; }}
 .stApp div[data-testid="stButtonGroup"] button {{ border-radius: 999px; background: #FFFFFF; }}
-.stApp div[data-testid="stButtonGroup"] div {{ flex-wrap: wrap; }}
+.stApp div[data-testid="stButtonGroup"] div {{ flex-wrap: wrap; gap: .45rem; }}
 .stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] {{ background: {TEKS}; border-color: {TEKS}; }}
 .stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] * {{ color: #FFFFFF !important; }}
 .stApp span[data-baseweb="tag"] {{ background: #F1EAF8; }}
@@ -192,6 +217,15 @@ def waktu_orlando(v):
     return f"{ts.day} {BULAN[ts.month - 1]} {ts.year}, {ts:%H:%M} waktu Orlando"
 
 
+def sumbu_bulan(daftar):
+    hasil, th_lalu = [], None
+    for ts in daftar:
+        ts = pd.Timestamp(ts)
+        hasil.append(f"{BULAN[ts.month - 1]}<br><b>{ts.year}</b>" if ts.year != th_lalu else BULAN[ts.month - 1])
+        th_lalu = ts.year
+    return hasil
+
+
 def label_bulan(ts):
     ts = pd.Timestamp(ts)
     return f"{BULAN[ts.month - 1]} {ts.year}"
@@ -203,7 +237,7 @@ _urut = {"bagian": 0}
 def atur_aksen(halaman):
     _urut["bagian"] = 0
     st.markdown(f"<style>.stApp {{ background: linear-gradient(rgba(238,237,241,.35), rgba(238,237,241,.35)), "
-                f"url('app/static/latar_{halaman}.jpg') center / cover fixed, {LATAR}; }}</style>",
+                f"url('app/static/latar.jpg') center / cover fixed, {LATAR}; }}</style>",
                 unsafe_allow_html=True)
 
 
@@ -222,12 +256,14 @@ def bar_atas(halaman, info, filter_lain=True):
 
 
 # kartu ringkasan
-def ringkasan_atas(label, nilai, status, judul, aksen, kalimat, chip, untuk, menjawab, sorot=False):
+def ringkasan_atas(label, nilai, status, judul, aksen, kalimat, chip, untuk, menjawab, sorot=False, catatan=""):
     warna_nilai = "tw-text-rose-700" if sorot else "tw-text-tinta"
     chip_html = "".join(
         f'<span class="tw-rounded-full tw-border tw-border-solid tw-px-3 tw-py-1 tw-text-[0.8rem] '
         f'{"tw-border-rose-200 tw-bg-rose-50 tw-text-rose-700" if c[1] else "tw-border-garis tw-bg-white tw-text-tinta"}">'
         f'{c[0]}</span>' for c in chip)
+    blok_catatan = (f'<div class="tw-mt-3 tw-flex tw-items-start tw-gap-1.5 tw-text-[0.8rem] tw-text-tinta-lemah">'
+                    f'{ikon("info", "tw-text-[16px]")}<span>{catatan}</span></div>' if catatan else "")
     status_html = (f'<span class="tw-mt-2 tw-inline-block tw-rounded-full tw-px-3 tw-py-0.5 tw-text-[0.78rem] '
                    f'tw-font-semibold {"tw-bg-rose-50 tw-text-rose-700" if sorot else "tw-bg-ungu-50 tw-text-ungu-700"}">'
                    f'{status}</span>' if status else "")
@@ -235,13 +271,15 @@ def ringkasan_atas(label, nilai, status, judul, aksen, kalimat, chip, untuk, men
         '<div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-[minmax(0,15rem)_minmax(0,1fr)] tw-items-center tw-gap-8 '
         'kaca muncul tw-rounded-[26px] tw-border tw-border-solid tw-px-8 tw-py-7" '
         'style="background:linear-gradient(115deg,rgba(226,210,248,.8) 0%,rgba(244,226,240,.72) 55%,rgba(252,240,222,.8) 100%)">'
-        f'<div><div class="tw-text-[0.88rem] tw-font-semibold tw-text-tinta-lemah">{label}</div>'
+        f'<div><div class="tw-text-[0.88rem] tw-font-semibold tw-text-tinta-lemah">{nama_kpi(label)[0]}'
+        f'{nama_kpi(label)[1]}</div>'
         f'<div class="tw-mt-1 tw-text-[2.6rem] tw-font-extrabold tw-leading-none tw-tracking-tight tw-tabular-nums '
         f'{warna_nilai}">{nilai}</div>{status_html}</div>'
         f'<div><div class="tw-text-[1.55rem] tw-font-bold tw-leading-snug tw-text-tinta">{judul} '
         f'<span class="tw-text-ungu-700">{aksen}</span></div>'
         f'<div class="tw-mt-2 tw-text-[0.95rem] tw-leading-relaxed tw-text-tinta-lemah">{kalimat}</div>'
         f'<div class="tw-mt-4 tw-flex tw-flex-wrap tw-gap-2">{chip_html}</div>'
+        f'{blok_catatan}'
         f'<div class="tw-mt-4 tw-text-[0.8rem] tw-text-tinta-lemah">Untuk <span class="tw-font-semibold tw-text-tinta">'
         f'{untuk}</span>. Menjawab {menjawab}.</div></div></div>')
 
@@ -284,7 +322,8 @@ def tiket(label, nilai, konteks="", sorot=False, tautan=None, nama_tautan="", ik
         f'<div class="tw-flex tw-items-center tw-gap-2.5">'
         f'<span class="tw-flex tw-h-9 tw-w-9 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-xl {lingkar}">'
         f'{ikon(ikon_kpi, "tw-text-[19px]")}</span>'
-        f'<span class="tw-flex-1 tw-text-[0.88rem] tw-font-semibold tw-leading-snug tw-text-tinta">{label}</span>{tip}</div>'
+        f'<span class="tw-flex-1 tw-text-[0.88rem] tw-font-semibold tw-leading-snug tw-text-tinta">{nama_kpi(label)[0]}'
+        f'{nama_kpi(label)[1]}</span>{tip}</div>'
         f'<div class="tw-mt-4 tw-text-[1.75rem] tw-font-extrabold tw-leading-none tw-tracking-tight tw-whitespace-nowrap '
         f'tw-tabular-nums {kelas_nilai}">{nilai}</div>'
         f'<div class="tw-mt-2 tw-text-[0.84rem] tw-leading-normal tw-text-tinta-lemah">{konteks}</div>'
