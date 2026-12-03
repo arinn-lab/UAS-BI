@@ -746,8 +746,7 @@ def crowd(d, info):
                     fig.update_traces(hovertemplate="%{y} (%{fullData.name}): %{x:.1f}%<extra></extra>",
                                       textposition="outside", cliponaxis=False, textfont_size=11,
                                       textfont_color=t.TEKS, marker_cornerradius=4)
-                    t.legenda([(t.kotak_warna(t.UTAMA), "Ya"), (t.kotak_warna(t.KONTEKS), "Tidak")])
-                    fig = t.gaya(fig, 60 * len(kd) + 60, x="Rata-rata kepadatan (%)", legenda=False, sumbu_nilai="x")
+                    fig = t.gaya(fig, 90 + 60 * len(kd), x="Rata-rata kepadatan (%)", sumbu_nilai="x")
                     fig.update_xaxes(range=[0, kl["crowd"].max() * 1.25])
                     t.tampil(fig)
         with tab2:

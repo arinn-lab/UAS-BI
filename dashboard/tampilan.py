@@ -119,35 +119,23 @@ div[data-testid="stMarkdownContainer"]:has(> .komponen) {{ margin-bottom: 0; }}
       width: 15rem; padding: .65rem .8rem; border-radius: 12px; background: {TEKS}; color: #FFFFFF;
       font-size: .78rem; line-height: 1.45; font-weight: 500; transition: opacity .15s ease; }}
 .tip:hover .isi-tip {{ visibility: visible; opacity: 1; }}
-.stApp div[data-testid="stButtonGroup"] button {{ border-radius: 999px; background: #FFFFFF; border: 1px solid #CDBFDD !important; }}
-.stApp div[data-testid="stButtonGroup"] button * {{ color: {TEKS}; }}
-.stApp div[data-testid="stButtonGroup"] button:hover {{ border-color: {UTAMA} !important; }}
-.stApp div[data-testid="stSelectbox"] > div > div,
-.stApp div[data-testid="stMultiSelect"] > div > div {{ background: #FFFFFF !important;
-      border-radius: 999px !important; border: 1px solid #CDBFDD !important; }}
-.stApp div[data-testid="stTextInput"] div[data-baseweb="input"] {{ border-radius: 999px !important; background: #FFFFFF !important;
-      border: 1px solid #CDBFDD !important; }}
-.stApp div[data-testid="stTextInput"] input {{ background: #FFFFFF !important; }}
-div[class*="st-key-atas"] div[data-testid="stSelectbox"] > div > div * {{ font-weight: 600; color: {UTAMA}; }}
-div[class*="st-key-atas"] div[data-testid="stPopover"] button {{ border-radius: 999px; background: #FFFFFF;
-      border: 1px solid #CDBFDD; justify-content: flex-start !important; padding-left: .9rem; }}
-div[class*="st-key-atas"] div[data-testid="stPopover"] button * {{ font-weight: 600; color: {UTAMA}; }}
-div[class*="st-key-atas"] div[data-testid="stPopover"] button > div {{ width: 100%; justify-content: flex-start !important; gap: .4rem; }}
-div[class*="st-key-atas"] div[data-testid="stPopover"] button > div > div:first-child {{ flex: 1; justify-content: flex-start !important; }}
-div[data-testid="stSidebarResizeHandle"] {{ background: none !important; }}
-div[data-testid="stSliderTickBar"] {{ display: none; }}
+.stApp div[data-testid="stButtonGroup"] button {{ border-radius: 999px; background: #FBEAF0; border-color: #F0C9D5; }}
+.stApp div[data-testid="stButtonGroup"] button * {{ color: #7E1C39; }}
+.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {{ border-radius: 999px; background: #FFFFFF;
+      border-color: rgba(107,47,160,.25); }}
+.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] * {{ font-weight: 600; color: {UTAMA}; }}
 .stApp div[data-testid="stButtonGroup"] div {{ flex-wrap: wrap; gap: .45rem; }}
-.stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] {{ background: {UTAMA}; border-color: {UTAMA} !important; }}
+.stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] {{ background: {UTAMA}; border-color: {UTAMA}; }}
 .stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] * {{ color: #FFFFFF !important; }}
-span[data-baseweb="tag"], span[data-tag] {{ background: #FFFFFF !important; border: 1px solid #CDBFDD !important; border-radius: 999px !important; }}
-span[data-baseweb="tag"] *, span[data-tag] * {{ color: {TEKS} !important; }}
+.stApp span[data-baseweb="tag"] {{ background: #F1EAF8; }}
+.stApp span[data-baseweb="tag"] * {{ color: {UTAMA} !important; }}
 
 /* tab */
-.stApp div[data-testid="stTabs"] [role="tablist"] {{ gap: 2px; background: #F6D9E3; padding: 4px; border-radius: 999px;
+.stApp div[data-testid="stTabs"] [role="tablist"] {{ gap: 2px; background: #FBEAF0; padding: 4px; border-radius: 999px;
       width: fit-content; border: none; }}
 .stApp div[data-testid="stTabs"] [role="tab"] {{ border-radius: 999px; padding: 6px 16px; height: auto; margin: 0;
       background: transparent; border: none; }}
-.stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] {{ background: #FFFFFF; box-shadow: 0 1px 3px rgba(122,30,70,.18); }}
+.stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] {{ background: #F3C9D7; box-shadow: 0 0 0 1px #E7A9BE; }}
 .stApp div[data-testid="stTabs"] [role="tab"] p {{ font-size: .86rem; font-weight: 600; color: #8A4560; }}
 .stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] p {{ color: #6A1530; }}
 .stApp div[data-testid="stTabs"] .react-aria-SelectionIndicator,
@@ -295,7 +283,7 @@ def ringkasan_atas(label, nilai, status, judul, aksen, kalimat, chip, untuk, men
     gradasi = 'style="background:linear-gradient(150deg,rgba(226,210,248,.85) 0%,rgba(244,226,240,.78) 60%,rgba(252,240,222,.82) 100%)"'
     html(
         '<div class="muncul tw-grid tw-grid-cols-1 md:tw-grid-cols-[minmax(0,17rem)_minmax(0,1fr)] tw-gap-4">'
-        f'<div class="kaca tw-flex tw-flex-col tw-items-center tw-justify-center tw-text-center tw-rounded-[26px] tw-border tw-border-solid tw-px-8 tw-py-7" {gradasi}>'
+        f'<div class="kaca tw-flex tw-flex-col tw-justify-center tw-rounded-[26px] tw-border tw-border-solid tw-px-8 tw-py-7" {gradasi}>'
         f'<div class="tw-text-[0.88rem] tw-font-semibold tw-text-tinta-lemah">{nama_kpi(label)[0]}{nama_kpi(label)[1]}</div>'
         f'<div class="tw-mt-2 tw-text-[2.6rem] tw-font-extrabold tw-leading-none tw-tracking-tight tw-tabular-nums '
         f'{warna_nilai}">{nilai}</div><div>{status_html}</div></div>'
@@ -305,7 +293,7 @@ def ringkasan_atas(label, nilai, status, judul, aksen, kalimat, chip, untuk, men
         f'<div class="rapi tw-mt-2 tw-text-[0.95rem] tw-leading-relaxed tw-text-tinta-lemah">{kalimat}</div>'
         f'<div class="tw-mt-4 tw-flex tw-flex-wrap tw-gap-2">{chip_html}</div>'
         f'{blok_catatan}'
-        f'<div class="tw-mt-4 tw-border-0 tw-border-t tw-border-solid tw-border-[#B9A3CF] tw-pt-3 tw-text-[0.8rem] '
+        f'<div class="tw-mt-4 tw-border-0 tw-border-t tw-border-solid tw-border-[#DCCFE8] tw-pt-3 tw-text-[0.8rem] '
         f'tw-text-tinta-lemah">Untuk <span class="tw-font-semibold tw-text-tinta">{untuk}</span>. Menjawab {menjawab}.</div>'
         f'</div></div>')
 
@@ -416,7 +404,7 @@ def kartu_tindak(it):
             f'tw-bg-rose-50/90 tw-p-5"><div class="tw-flex tw-items-start tw-gap-2 tw-text-[0.98rem] tw-font-bold '
             f'tw-leading-snug tw-text-rose-800">{ikon("error", "tw-mt-[1px] tw-text-[19px]")}<span>{it["judul"]}</span></div>'
             f'<div class="rapi tw-pb-4 tw-pt-2 tw-text-[0.88rem] tw-leading-relaxed tw-text-tinta">{it["isi"]}</div>'
-            f'<div class="tw-mt-auto tw-flex tw-flex-col tw-gap-2 tw-border-0 tw-border-t tw-border-solid tw-border-[#E7A9BE] tw-pt-3">'
+            f'<div class="tw-mt-auto tw-flex tw-flex-col tw-gap-2 tw-border-0 tw-border-t tw-border-solid tw-border-rose-200 tw-pt-3">'
             f'<span class="tw-text-[0.8rem] tw-text-tinta-lemah">Untuk <span class="tw-font-semibold tw-text-tinta">'
             f'{it.get("siapa", "-")}</span></span>{link}</div></div>')
 
@@ -449,7 +437,7 @@ def gaya(fig, tinggi=330, x="", y="", legenda=True, sumbu_nilai="y"):
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(family="Plus Jakarta Sans, Segoe UI, sans-serif", size=13, color=TEKS), separators=",.",
         showlegend=legenda,
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text="", itemwidth=30, font=dict(color=TEKS, size=12.5),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text="", font=dict(color=TEKS, size=12.5),
                     itemclick="toggle", itemdoubleclick="toggleothers"),
         hoverlabel=dict(bgcolor=TEKS, font_size=12.5, font_color="#FFFFFF",
                         font_family="Plus Jakarta Sans, sans-serif", bordercolor=TEKS),
