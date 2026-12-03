@@ -77,7 +77,7 @@ def _dari_salinan():
     meta = json.loads((DATA_DIR / "status.json").read_text(encoding="utf-8"))
     info = {
         "mode": "salinan",
-        "keterangan": "salinan data mart (hasil ekspor pipeline)",
+        "keterangan": "Salinan data mart (hasil ekspor pipeline)",
         "mart_diperbarui": meta.get("mart_diperbarui"),
         "status_validasi": meta.get("status_validasi"),
         "diekspor_pada": meta.get("diekspor_pada"),

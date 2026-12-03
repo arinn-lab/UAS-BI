@@ -93,6 +93,7 @@ div[data-testid="stMainBlockContainer"] > div > div[data-testid="stVerticalBlock
 *::-webkit-scrollbar-thumb {{ background: #D6D1DE; border-radius: 99px; }}
 
 /* sidebar */
+div:has(> div[data-testid="stSidebarResizeHandle"]) {{ display: none !important; }}
 section[data-testid="stSidebar"] {{ background: transparent; border: none; }}
 section[data-testid="stSidebar"][data-collapsed="false"] {{ min-width: 318px !important; max-width: 318px !important; }}
 section[data-testid="stSidebar"] > div:first-child {{ margin: 16px; width: calc(100% - 32px); height: calc(100% - 32px);
@@ -119,25 +120,48 @@ div[data-testid="stMarkdownContainer"]:has(> .komponen) {{ margin-bottom: 0; }}
       width: 15rem; padding: .65rem .8rem; border-radius: 12px; background: {TEKS}; color: #FFFFFF;
       font-size: .78rem; line-height: 1.45; font-weight: 500; transition: opacity .15s ease; }}
 .tip:hover .isi-tip {{ visibility: visible; opacity: 1; }}
-.stApp div[data-testid="stButtonGroup"] button {{ border-radius: 999px; background: #FBEAF0; border-color: #F0C9D5; }}
-.stApp div[data-testid="stButtonGroup"] button * {{ color: #7E1C39; }}
-.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {{ border-radius: 999px; background: #FFFFFF;
-      border-color: rgba(107,47,160,.25); }}
-.stApp div[data-testid="stSelectbox"] div[data-baseweb="select"] * {{ font-weight: 600; color: {UTAMA}; }}
+.stApp div[data-testid="stButtonGroup"] button {{ border-radius: 999px; background: #FFFFFF; border: 1px solid #CDBFDD !important; }}
+.stApp div[data-testid="stButtonGroup"] button * {{ color: {TEKS}; }}
+.stApp div[data-testid="stButtonGroup"] button:hover {{ border-color: {UTAMA} !important; }}
+.stApp div[data-testid="stSelectbox"] > div > div,
+.stApp div[data-testid="stMultiSelect"] > div > div {{ background: #FFFFFF !important; border-radius: 999px !important;
+      border: 1px solid #CDBFDD !important; box-shadow: none !important; }}
+.stApp div[data-testid="stTextInput"] div[data-baseweb="input"] {{ border-radius: 999px !important; background: #FFFFFF !important;
+      border: 1px solid #CDBFDD !important; }}
+.stApp div[data-testid="stTextInput"] input, .stApp div[data-testid="stTextInputRootElement"] {{ background: #FFFFFF !important; }}
+.stApp span[data-tag] {{ background: #FFFFFF !important; border: 1px solid #CDBFDD; border-radius: 999px; }}
+.stApp span[data-tag] * {{ color: {TEKS} !important; }}
+
+/* bar atas */
+div[class*="st-key-atas"] div[data-testid="stSelectbox"] {{ max-width: 190px; margin-left: auto; }}
+div[class*="st-key-atas"] div[data-testid="stSelectbox"] > div > div {{ border-color: rgba(107,47,160,.35) !important; }}
+div[class*="st-key-atas"] div[data-testid="stSelectbox"] > div > div::before {{ content: "calendar_month"; font-family: {IKON};
+      font-size: 18px; line-height: 1; align-self: center; color: {UTAMA}; padding-left: .75rem; -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga'; }}
+div[class*="st-key-atas"] div[data-testid="stSelectbox"] > div > div * {{ font-weight: 600; color: {UTAMA}; }}
+div[class*="st-key-atas"] div[data-testid="stPopover"] button {{ border-radius: 999px; background: #FFFFFF;
+      border: 1px solid rgba(107,47,160,.35); justify-content: flex-start !important; padding-left: .9rem; }}
+div[class*="st-key-atas"] div[data-testid="stPopover"] button * {{ font-weight: 600; color: {UTAMA}; }}
+div[class*="st-key-atas"] div[data-testid="stPopover"] button > div {{ width: 100%; justify-content: flex-start !important; gap: .4rem; }}
+div[class*="st-key-atas"] div[data-testid="stPopover"] button > div > div:first-child {{ flex: 1; justify-content: flex-start !important; }}
+
+/* slider */
+div[data-testid="stSliderTickBar"] {{ display: none; }}
+div[data-testid="stSliderThumbValue"] {{ display: flex; justify-content: center; }}
+div[data-testid="stSliderThumbValue"] * {{ white-space: nowrap !important; word-break: normal !important;
+      overflow-wrap: normal !important; overflow: visible !important; }}
 .stApp div[data-testid="stButtonGroup"] div {{ flex-wrap: wrap; gap: .45rem; }}
-.stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] {{ background: {UTAMA}; border-color: {UTAMA}; }}
-.stApp div[data-testid="stButtonGroup"] button[aria-checked="true"] * {{ color: #FFFFFF !important; }}
-.stApp span[data-baseweb="tag"] {{ background: #F1EAF8; }}
-.stApp span[data-baseweb="tag"] * {{ color: {UTAMA} !important; }}
+.stApp div[data-testid="stButtonGroup"] button[data-selected="true"] {{ background: {UTAMA}; border-color: {UTAMA} !important; }}
+.stApp div[data-testid="stButtonGroup"] button[data-selected="true"] * {{ color: #FFFFFF !important; }}
+
 
 /* tab */
-.stApp div[data-testid="stTabs"] [role="tablist"] {{ gap: 2px; background: #FBEAF0; padding: 4px; border-radius: 999px;
+.stApp div[data-testid="stTabs"] [role="tablist"] {{ gap: 2px; background: #E9E3F1; padding: 4px; border-radius: 999px;
       width: fit-content; border: none; }}
 .stApp div[data-testid="stTabs"] [role="tab"] {{ border-radius: 999px; padding: 6px 16px; height: auto; margin: 0;
       background: transparent; border: none; }}
-.stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] {{ background: #F3C9D7; box-shadow: 0 0 0 1px #E7A9BE; }}
-.stApp div[data-testid="stTabs"] [role="tab"] p {{ font-size: .86rem; font-weight: 600; color: #8A4560; }}
-.stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] p {{ color: #6A1530; }}
+.stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] {{ background: #FFFFFF; box-shadow: 0 1px 4px rgba(60,30,90,.2); }}
+.stApp div[data-testid="stTabs"] [role="tab"] p {{ font-size: .86rem; font-weight: 600; color: #5C4D72; }}
+.stApp div[data-testid="stTabs"] [role="tab"][aria-selected="true"] p {{ color: {TEKS}; }}
 .stApp div[data-testid="stTabs"] .react-aria-SelectionIndicator,
 .stApp div[data-testid="stTabs"] div[data-baseweb="tab-highlight"],
 .stApp div[data-testid="stTabs"] div[data-baseweb="tab-border"] {{ display: none; }}
@@ -156,12 +180,18 @@ div[class*="st-key-atas"] {{ background: linear-gradient(100deg, rgba(237,228,25
 div[class*="st-key-bagian"] div[data-testid="stVerticalBlockBorderWrapper"] {{ border: none; }}
 
 /* tabel */
-div[data-testid="stDataFrame"] {{ border: 1px solid {GARIS}; border-radius: 12px; overflow: hidden; }}
+
+.stDataFrameGlideDataEditor {{ position: relative; }}
+.stDataFrameGlideDataEditor::before {{ content: ""; position: absolute; top: 0; right: 0; width: 18px; height: 36px;
+      background: #EDE4F7; pointer-events: none; }}
 div[data-testid="stTable"] table {{ font-size: .88rem; background: #FFFFFF; }}
 div[data-testid="stTable"] th, div[data-testid="stTable"] td {{ border: 1px solid {GARIS} !important;
       vertical-align: top; color: {TEKS}; }}
 div[data-testid="stTable"] thead th {{ background: #F7F6F9; font-weight: 700; }}
-div[data-testid="stExpander"] details {{ border-color: {GARIS}; border-radius: 12px; background: #FFFFFF; }}
+div[data-testid="stExpander"] details {{ border: 1px solid #E0DAE8; border-radius: 16px; background: #FFFFFF; overflow: hidden; }}
+div[data-testid="stExpander"] summary {{ border-radius: 0; }}
+div[data-testid="stExpanderDetails"] p, div[data-testid="stExpanderDetails"] li {{ font-size: .88rem; line-height: 1.6; }}
+div[data-testid="stExpanderDetails"] code {{ font-size: .8rem; }}
 div[data-testid="stPopoverBody"] {{ border-radius: 14px; }}
 """
 
@@ -249,6 +279,23 @@ def atur_aksen(halaman):
                 unsafe_allow_html=True)
 
 
+def aksen_pink(*nomor):
+    aturan = []
+    for n in nomor:
+        s = f'div.st-key-bagian_{n}'
+        aturan.append(
+            f'{s} div[data-testid="stTabs"] [role="tablist"] {{ background: #FBE3EB; }}'
+            f'{s} div[data-testid="stTabs"] [role="tab"] p {{ color: #8A4560; }}'
+            f'{s} div[data-testid="stTabs"] [role="tab"][aria-selected="true"] p {{ color: {TEKS}; }}'
+            f'{s} div[data-testid="stButtonGroup"] button[data-selected="true"] {{ background: {SOROT}; border-color: {SOROT} !important; }}'
+            f'{s} div[data-testid="stButtonGroup"] button:hover {{ border-color: {SOROT} !important; }}'
+            f'{s} div[data-testid="stCheckbox"][data-selected="true"] label > div:not([data-testid]) {{ background: {SOROT} !important; }}'
+            f'{s} .tw-text-ungu-700 {{ color: {SOROT} !important; }}'
+            f'{s} .tw-bg-ungu-50 {{ background: #FBE3EB !important; }}'
+            f'{s} div[data-testid="stSlider"] > div:not([data-testid="stWidgetLabel"]) {{ filter: hue-rotate(68deg) saturate(.9); }}')
+    st.markdown(f"<style>{''.join(aturan)}</style>", unsafe_allow_html=True)
+
+
 # bar atas
 @contextmanager
 def bar_atas(halaman, info, filter_lain=True):
@@ -293,7 +340,7 @@ def ringkasan_atas(label, nilai, status, judul, aksen, kalimat, chip, untuk, men
         f'<div class="rapi tw-mt-2 tw-text-[0.95rem] tw-leading-relaxed tw-text-tinta-lemah">{kalimat}</div>'
         f'<div class="tw-mt-4 tw-flex tw-flex-wrap tw-gap-2">{chip_html}</div>'
         f'{blok_catatan}'
-        f'<div class="tw-mt-4 tw-border-0 tw-border-t tw-border-solid tw-border-[#DCCFE8] tw-pt-3 tw-text-[0.8rem] '
+        f'<div class="tw-mt-4 tw-border-0 tw-border-t tw-border-solid tw-border-[#B9A3CF] tw-pt-3 tw-text-[0.8rem] '
         f'tw-text-tinta-lemah">Untuk <span class="tw-font-semibold tw-text-tinta">{untuk}</span>. Menjawab {menjawab}.</div>'
         f'</div></div>')
 
@@ -404,7 +451,7 @@ def kartu_tindak(it):
             f'tw-bg-rose-50/90 tw-p-5"><div class="tw-flex tw-items-start tw-gap-2 tw-text-[0.98rem] tw-font-bold '
             f'tw-leading-snug tw-text-rose-800">{ikon("error", "tw-mt-[1px] tw-text-[19px]")}<span>{it["judul"]}</span></div>'
             f'<div class="rapi tw-pb-4 tw-pt-2 tw-text-[0.88rem] tw-leading-relaxed tw-text-tinta">{it["isi"]}</div>'
-            f'<div class="tw-mt-auto tw-flex tw-flex-col tw-gap-2 tw-border-0 tw-border-t tw-border-solid tw-border-rose-200 tw-pt-3">'
+            f'<div class="tw-mt-auto tw-flex tw-flex-col tw-gap-2 tw-border-0 tw-border-t tw-border-solid tw-border-[#E7A9BE] tw-pt-3">'
             f'<span class="tw-text-[0.8rem] tw-text-tinta-lemah">Untuk <span class="tw-font-semibold tw-text-tinta">'
             f'{it.get("siapa", "-")}</span></span>{link}</div></div>')
 
@@ -419,6 +466,10 @@ def tabel_angka(df, judul="Lihat angka dalam tabel"):
         st.dataframe(df, width="stretch", height=240)
 
 
+def tinggi_tabel(df):
+    return 35 * (len(df) + 1) + 3
+
+
 def legenda(item):
     isi = "".join(
         f'<span class="tw-inline-flex tw-items-center tw-gap-1.5 tw-text-[0.82rem] tw-text-tinta">{tanda}{nama}</span>'
@@ -426,8 +477,20 @@ def legenda(item):
     html(f'<div class="tw-flex tw-flex-wrap tw-gap-x-4 tw-gap-y-1">{isi}</div>')
 
 
-def kotak_warna(warna, bentuk="tw-h-3 tw-w-3 tw-rounded"):
-    return f'<span class="{bentuk}" style="background:{warna}"></span>'
+def kotak_warna(warna, bentuk="tw-h-3 tw-w-3 tw-shrink-0 tw-rounded"):
+    return f'<span class="{bentuk}" style="background:{warna};box-shadow:inset 0 0 0 1px rgba(107,47,160,.35)"></span>'
+
+
+def kartu_info(item):
+    isi = "".join(
+        f'<div class="kpi kaca tw-flex tw-gap-3 tw-rounded-[16px] tw-border tw-border-solid tw-p-4" '
+        f'style="background:linear-gradient(150deg,{NADA[i % 4][0]} 0%,{NADA[i % 4][1]} 100%)">'
+        f'<span class="tw-flex tw-h-9 tw-w-9 tw-shrink-0 tw-items-center tw-justify-center tw-rounded-xl tw-text-white" '
+        f'style="background:{NADA[i % 4][2]}">{ikon(nama_ikon, "tw-text-[19px]")}</span>'
+        f'<div><div class="tw-text-[0.92rem] tw-font-bold tw-leading-snug tw-text-tinta">{judul}</div>'
+        f'<div class="tw-mt-1 tw-text-[0.84rem] tw-leading-relaxed tw-text-tinta-lemah">{teks}</div></div></div>'
+        for i, (nama_ikon, judul, teks) in enumerate(item))
+    html(f'<div class="tw-grid tw-grid-cols-1 sm:tw-grid-cols-2 lg:tw-grid-cols-3 tw-gap-3">{isi}</div>')
 
 
 # grafik

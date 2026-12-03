@@ -392,17 +392,21 @@ def penjualan(d, info):
                     t.temuan(f"Tertinggi pada {jml.idxmax()}, {t.uang(jml.max())}")
                     bentuk = st.segmented_control("Bentuk grafik", ["Total", "Komponen"], default="Total",
                                                   key=f"pj_bentuk_{kode}") or "Total"
-                    t.catatan("Pilih Komponen untuk melihat tiket, hotel, dan add-on. Klik nama komponen di "
-                              "legenda untuk menyembunyikannya.")
+                    if bentuk == "Komponen":
+                        tampak = st.pills("Tampilkan komponen", ["Tiket", "Hotel", "Add-on"], selection_mode="multi",
+                                          default=["Tiket", "Hotel", "Add-on"], key=f"pj_komp_{kode}") or ["Tiket"]
+                    t.catatan("Pilih Komponen untuk melihat tiket, hotel, dan add-on.")
                 with gr:
                     if bentuk == "Komponen":
                         panjang = g.reset_index(names="periode").melt("periode", var_name="komponen",
                                                                       value_name="revenue")
+                        panjang = panjang[panjang["komponen"].isin(tampak)]
+                        t.legenda([(t.kotak_warna(t.WARNA_KOMPONEN[k]), k) for k in ["Tiket", "Hotel", "Add-on"] if k in tampak])
                         fig = px.bar(panjang, x="periode", y="revenue", color="komponen",
                                      color_discrete_map=t.WARNA_KOMPONEN,
                                      category_orders={"komponen": ["Tiket", "Hotel", "Add-on"]})
                         fig.update_traces(hovertemplate="%{x}<br>%{fullData.name}: $%{y:,.0f}<extra></extra>")
-                        fig = t.gaya(fig, 340, y="Pendapatan (USD)")
+                        fig = t.gaya(fig, 340, y="Pendapatan (USD)", legenda=False)
                     else:
                         fig = go.Figure(go.Bar(x=jml.index, y=jml.values, marker_cornerradius=5,
                                                marker_color=[t.UTAMA if v == jml.max() else t.KONTEKS for v in jml.values],
@@ -458,7 +462,9 @@ def penjualan(d, info):
             fig.update_traces(textposition="inside", insidetextanchor="middle", textangle=0,
                               hovertemplate="%{y} %{fullData.name}: %{x:,.1f}<extra></extra>")
             fig.for_each_trace(lambda tr: tr.update(textfont_color=t.TEKS_KOMPONEN.get(tr.name, t.TEKS)))
-            fig = t.gaya(fig, 300, x="Porsi pendapatan (%)" if mode == "Persen" else "Pendapatan (USD)", sumbu_nilai="x")
+            t.legenda([(t.kotak_warna(t.WARNA_KOMPONEN[k]), k) for k in ["Tiket", "Hotel", "Add-on"]])
+            fig = t.gaya(fig, 300, x="Porsi pendapatan (%)" if mode == "Persen" else "Pendapatan (USD)",
+                         legenda=False, sumbu_nilai="x")
             if mode == "Persen":
                 fig.update_xaxes(range=[0, 100])
             t.tampil(fig)
@@ -494,6 +500,7 @@ def penjualan(d, info):
 # validitas promo
 def promo(d, info):
     t.atur_aksen("promo")
+    t.aksen_pink(1, 2)
     sales = d["sales"]
     ch_all = sorted(sales["sales_channel"].unique())
     with t.bar_atas("Validitas Promo", info) as (tengah, lain):
@@ -549,18 +556,21 @@ def promo(d, info):
                      if len(bad_promo) else "Semua booking berpromo valid", negatif=len(bad_promo) > 0)
             mode = st.segmented_control("Tampilkan sebagai", ["Jumlah booking", "Persen"],
                                         default="Jumlah booking", key="pr_mode") or "Jumlah booking"
-            t.catatan("Klik Valid atau Perlu ditinjau di legenda untuk menyembunyikannya.")
+            tampak = st.pills("Tampilkan status", ["Valid", "Perlu ditinjau"], selection_mode="multi",
+                              default=["Valid", "Perlu ditinjau"], key="pr_status") or ["Perlu ditinjau"]
         with gr:
             kolom = "booking" if mode == "Jumlah booking" else "persen"
             label = (v["booking"].map(lambda x: t.angka(x) if x >= 150 else "") if kolom == "booking"
                      else v["persen"].map(lambda x: t.persen(x, 0) if x >= 8 else ""))
-            fig = px.bar(v, x=kolom, y="promotion", color="status", orientation="h",
-                         color_discrete_map={"Valid": t.KONTEKS, "Perlu ditinjau": t.SOROT}, text=label,
+            t.legenda([(t.kotak_warna(w), k) for k, w in [("Valid", t.KONTEKS), ("Perlu ditinjau", t.SOROT)] if k in tampak])
+            fig = px.bar(v[v["status"].isin(tampak)], x=kolom, y="promotion", color="status", orientation="h",
+                         color_discrete_map={"Valid": t.KONTEKS, "Perlu ditinjau": t.SOROT}, text=label[v["status"].isin(tampak)],
                          category_orders={"status": ["Valid", "Perlu ditinjau"]})
             fig.update_traces(hovertemplate="%{y} %{fullData.name}: %{x:,.1f}<extra></extra>",
                               textposition="inside", insidetextanchor="middle", textangle=0)
             fig.for_each_trace(lambda tr: tr.update(textfont_color="#FFFFFF" if tr.name == "Perlu ditinjau" else t.TEKS))
-            fig = t.gaya(fig, 300, x="Jumlah booking" if kolom == "booking" else "Persen booking (%)", sumbu_nilai="x")
+            fig = t.gaya(fig, 300, x="Jumlah booking" if kolom == "booking" else "Persen booking (%)", legenda=False,
+                         sumbu_nilai="x")
             if kolom == "persen":
                 fig.update_xaxes(range=[0, 100])
             t.tampil(fig)
@@ -601,7 +611,8 @@ def promo(d, info):
             tabel = tabel[tabel["customer_state"].str.upper().eq(q) | tabel["booking_id"].str.upper().str.contains(q)]
         k2.download_button("Unduh CSV", tabel.to_csv(index=False).encode("utf-8"), "booking_perlu_ditinjau.csv",
                            "text/csv", icon=":material/download:", width="stretch")
-        st.dataframe(tabel, hide_index=True, width="stretch", height=320, column_config={
+        tampil_tabel = tabel.assign(total_revenue=tabel["total_revenue"].map(lambda v: t.uang(v, 2)))
+        st.dataframe(tampil_tabel, hide_index=True, width="stretch", height=320, column_config={
             "booking_id": "Booking ID",
             "purchase_date": st.column_config.DateColumn("Tanggal beli", format="DD/MM/YYYY"),
             "arrival_date": st.column_config.DateColumn("Tanggal datang", format="DD/MM/YYYY"),
@@ -609,7 +620,7 @@ def promo(d, info):
             "promotion": "Promo",
             "sales_channel": "Channel",
             "resort_category": "Resort",
-            "total_revenue": st.column_config.NumberColumn("Pendapatan (USD)", format="%.2f"),
+            "total_revenue": st.column_config.TextColumn("Pendapatan (USD)"),
         })
         t.catatan("Aturan validitas (T06 pada ETL): promo Florida Resident hanya valid kalau state asal tamu "
                   "adalah FL. Promo lain tidak punya syarat state sehingga dianggap valid.")
@@ -628,6 +639,7 @@ KONDISI = [
 
 def crowd(d, info):
     t.atur_aksen("crowd")
+    t.aksen_pink(1)
     ops = d["ops"]
     tm_all = sorted(ops["park_name"].unique())
     with t.bar_atas("Kepadatan & Operasional", info) as (tengah, lain):
@@ -746,7 +758,8 @@ def crowd(d, info):
                     fig.update_traces(hovertemplate="%{y} (%{fullData.name}): %{x:.1f}%<extra></extra>",
                                       textposition="outside", cliponaxis=False, textfont_size=11,
                                       textfont_color=t.TEKS, marker_cornerradius=4)
-                    fig = t.gaya(fig, 90 + 60 * len(kd), x="Rata-rata kepadatan (%)", sumbu_nilai="x")
+                    t.legenda([(t.kotak_warna(t.UTAMA), "Ya"), (t.kotak_warna(t.KONTEKS), "Tidak")])
+                    fig = t.gaya(fig, 60 * len(kd) + 60, x="Rata-rata kepadatan (%)", legenda=False, sumbu_nilai="x")
                     fig.update_xaxes(range=[0, kl["crowd"].max() * 1.25])
                     t.tampil(fig)
         with tab2:
@@ -977,26 +990,26 @@ def kamus(d, info):
     with t.bagian("Apa yang perlu diketahui tentang datanya?"):
         teks, tabel = t.isi_bagian(True, (1, 1))
         with teks:
-            st.markdown(
-                "- Data berasal dari tiga sumber: booking (5.000 baris), kalender kepadatan harian, dan statistik "
-                "waktu tunggu tahunan, yang sudah lewat ETL dan validasi.\n"
-                "- Mata uang tidak tercantum di sumber dan diasumsikan USD.\n"
-                "- Kepadatan adalah indeks dari sumber, bukan jumlah pengunjung.\n"
-                "- Nama asli taman di sumber disimpan di kolom source_park_name untuk audit.\n"
-                "- Jam operasional yang kosong diisi median saat ETL, tetapi tidak dihitung pada KPI "
-                "lama taman buka.\n"
-                "- Waktu tunggu hanya satu nilai per wahana per tahun, dan data 2026 belum satu tahun penuh.")
+            t.kartu_info([
+                ("database", "Tiga sumber data", "Booking (5.000 baris), kalender kepadatan harian, dan statistik waktu "
+                 "tunggu tahunan, sudah lewat ETL dan validasi."),
+                ("payments", "Mata uang USD", "Mata uang tidak tercantum di sumber, jadi diasumsikan USD."),
+                ("groups", "Kepadatan berupa indeks", "Angka kepadatan adalah indeks dari sumber, bukan jumlah pengunjung."),
+                ("badge", "Nama asli taman", "Nama taman di sumber disimpan di kolom source_park_name untuk audit."),
+                ("schedule", "Jam buka yang kosong", "Diisi median saat ETL, tetapi tidak dihitung pada KPI lama taman buka."),
+                ("hourglass_top", "Waktu tunggu tahunan", "Satu nilai per wahana per tahun, dan data 2026 belum satu tahun penuh."),
+            ])
         with tabel:
             s, o, w = d["sales"], d["ops"], d["wait"]
             status = pd.DataFrame([
                 ("Sumber data dashboard", info["keterangan"]),
                 ("Data mart terakhir diperbarui", t.waktu_orlando(info.get("mart_diperbarui"))),
-                ("Hasil validasi terakhir", info.get("status_validasi") or "-"),
+                ("Hasil validasi terakhir", {"SUCCESS": "Berhasil", "FAILED": "Gagal"}.get(info.get("status_validasi"), info.get("status_validasi") or "-")),
                 ("Booking", f"{t.angka(len(s))} baris, {s['arrival_date'].min():%d/%m/%Y} sampai "
                             f"{s['arrival_date'].max():%d/%m/%Y}"),
                 ("Kepadatan harian", f"{t.angka(len(o))} baris, {o['full_date'].min():%d/%m/%Y} sampai "
                                  f"{o['full_date'].max():%d/%m/%Y}"),
                 ("Waktu tunggu", f"{t.angka(len(w))} baris, tahun "
-                                 f"{', '.join(str(x) for x in sorted(w['year'].unique()))}"),
+                                 f"{' dan '.join(str(x) for x in sorted(w['year'].unique()))}"),
             ], columns=["Keterangan", "Nilai"])
-            st.dataframe(status, hide_index=True, width="stretch")
+            st.dataframe(status, hide_index=True, width="stretch", height=240)

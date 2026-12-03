@@ -4,10 +4,12 @@ enableStaticServing = true
 [theme]
 base = "light"
 primaryColor = "#6B2FA0"
-backgroundColor = "#EEEDF1"
+backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F2F1F5"
 textColor = "#1E1B26"
 borderColor = "#E0DDE6"
+dataframeHeaderBackgroundColor = "#EDE4F7"
+dataframeHeaderTextColor = "#1E1B26"
 baseRadius = "large"
 font = "'Plus Jakarta Sans', 'Segoe UI', sans-serif"
 headingFont = "'Plus Jakarta Sans', 'Segoe UI', sans-serif"
