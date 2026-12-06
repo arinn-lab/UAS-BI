@@ -608,7 +608,7 @@ def penjualan(d, info):
             fig.update_xaxes(title_text=f"{ukuran} (USD)")
             t.tampil(fig)
 
-    with t.bagian(t.tr("Bagaimana komposisi pendapatan tiap tipe hotel?",
+    with t.bagian(t.tr("Bagaimana rasio pendapatan tiap tipe hotel?",
                        "How does revenue mix vary by resort?")):
         gr, teks = t.isi_bagian(True)
         nama_komp = [t.tr("Tiket", "Ticket"), "Hotel", "Add-on"]

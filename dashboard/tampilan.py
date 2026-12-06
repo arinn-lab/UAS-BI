@@ -24,10 +24,11 @@ WARNA_TAMAN = {
     "Vista Studios": PINK,
     "Vista Wildlands": KONTEKS,
 }
-WARNA_HOTEL = "#3F6FD1"
-WARNA_ADDON = "#E59A2E"
-WARNA_KOMPONEN = {"Tiket": UTAMA, "Ticket": UTAMA, "Hotel": WARNA_HOTEL, "Add-on": WARNA_ADDON}
-TEKS_KOMPONEN = {"Tiket": "#FFFFFF", "Ticket": "#FFFFFF", "Hotel": "#FFFFFF", "Add-on": TEKS}
+WARNA_TIKET = "#7C3AED"
+WARNA_HOTEL = "#06B6D4"
+WARNA_ADDON = "#FF6B00"
+WARNA_KOMPONEN = {"Tiket": WARNA_TIKET, "Ticket": WARNA_TIKET, "Hotel": WARNA_HOTEL, "Add-on": WARNA_ADDON}
+TEKS_KOMPONEN = {"Tiket": "#FFFFFF", "Ticket": "#FFFFFF", "Hotel": TEKS, "Add-on": TEKS}
 SKALA = [[0, "#FBF6F9"], [0.2, "#F3DCE6"], [0.4, "#E7B3C4"], [0.6, "#D17F9C"], [0.8, "#A3264A"],
          [1, "#6A1530"]]
 
@@ -66,8 +67,8 @@ STATUS_WAHANA_ID = {
 
 LABEL = {
     "Total Revenue": ("Total pendapatan", "Total Revenue"),
-    "Revenue Mix (tiket)": ("Komposisi pendapatan", "Revenue Mix"),
-    "Revenue Mix": ("Komposisi pendapatan", "Revenue Mix"),
+    "Revenue Mix (tiket)": ("Rasio pendapatan", "Revenue Mix"),
+    "Revenue Mix": ("Rasio pendapatan", "Revenue Mix"),
     "Average Revenue per Booking": ("Pendapatan rata-rata per booking", "Average Revenue per Booking"),
     "Revenue per Tamu": ("Pendapatan per tamu", "Revenue per Guest"),
     "Promo Validity Rate": ("Tingkat promo valid", "Promo Validity Rate"),
@@ -611,7 +612,7 @@ def tiket_donut(label, pct_tiket, pct_hotel, pct_addon, tautan=None, nama_tautan
                 val_tiket=None, val_hotel=None, val_addon=None):
     awal, akhir, aksen = NADA_UNGU
     kel = 87.96
-    celah = 1.1 if sum(x > 0.5 for x in (pct_tiket, pct_hotel, pct_addon)) > 1 else 0.0
+    celah = 1.2 if sum(x > 0.5 for x in (pct_tiket, pct_hotel, pct_addon)) > 1 else 0.0
     s1 = max(0.0, kel * pct_tiket / 100 - celah) if pct_tiket > 0 else 0.0
     s2 = max(0.0, kel * pct_hotel / 100 - celah) if pct_hotel > 0 else 0.0
     s3 = max(0.0, kel * pct_addon / 100 - celah) if pct_addon > 0 else 0.0
@@ -623,8 +624,8 @@ def tiket_donut(label, pct_tiket, pct_hotel, pct_addon, tautan=None, nama_tautan
     tip_a = f"Add-on: {uang_ringkas(val_addon)} ({persen(pct_addon)})" if val_addon is not None else f"Add-on: {persen(pct_addon)}"
     svg = (
         f'<svg width="56" height="56" viewBox="0 0 36 36" class="tw-shrink-0" style="overflow:visible">'
-        f'<circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="5.2"></circle>'
-        f'<circle class="seg-donut" cx="18" cy="18" r="14" fill="none" stroke="{UTAMA}" stroke-width="5" '
+        f'<circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.90)" stroke-width="5.3"></circle>'
+        f'<circle class="seg-donut" cx="18" cy="18" r="14" fill="none" stroke="{WARNA_TIKET}" stroke-width="5" '
         f'stroke-dasharray="{s1:.2f} {kel:.2f}" transform="rotate(-90 18 18)"><title>{tip_t}</title></circle>'
         f'<circle class="seg-donut" cx="18" cy="18" r="14" fill="none" stroke="{WARNA_HOTEL}" stroke-width="5" '
         f'stroke-dasharray="{s2:.2f} {kel:.2f}" stroke-dashoffset="{-o2:.2f}" transform="rotate(-90 18 18)"><title>{tip_h}</title></circle>'
@@ -634,7 +635,7 @@ def tiket_donut(label, pct_tiket, pct_hotel, pct_addon, tautan=None, nama_tautan
         f'</svg>')
     leg = (
         f'<div class="tw-flex tw-flex-col tw-gap-1 tw-text-[0.78rem] tw-text-tinta-lemah" style="min-width:0;white-space:nowrap">'
-        f'<div class="baris-donut tw-flex tw-items-center tw-gap-1.5"><span class="titik-donut" style="background:{UTAMA}"></span>'
+        f'<div class="baris-donut tw-flex tw-items-center tw-gap-1.5"><span class="titik-donut" style="background:{WARNA_TIKET}"></span>'
         f'<span>{lbl_tiket} <b class="tw-text-tinta">{persen(pct_tiket, 0)}</b></span><span class="isi-tip">{tip_t}</span></div>'
         f'<div class="baris-donut tw-flex tw-items-center tw-gap-1.5"><span class="titik-donut" style="background:{WARNA_HOTEL}"></span>'
         f'<span>Hotel <b class="tw-text-tinta">{persen(pct_hotel, 0)}</b></span><span class="isi-tip">{tip_h}</span></div>'
