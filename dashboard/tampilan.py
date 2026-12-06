@@ -24,8 +24,10 @@ WARNA_TAMAN = {
     "Vista Studios": PINK,
     "Vista Wildlands": KONTEKS,
 }
-WARNA_KOMPONEN = {"Tiket": UTAMA, "Ticket": UTAMA, "Hotel": UTAMA_MUDA, "Add-on": KONTEKS}
-TEKS_KOMPONEN = {"Tiket": "#FFFFFF", "Ticket": "#FFFFFF", "Hotel": TEKS, "Add-on": TEKS}
+WARNA_HOTEL = "#3F6FD1"
+WARNA_ADDON = "#E59A2E"
+WARNA_KOMPONEN = {"Tiket": UTAMA, "Ticket": UTAMA, "Hotel": WARNA_HOTEL, "Add-on": WARNA_ADDON}
+TEKS_KOMPONEN = {"Tiket": "#FFFFFF", "Ticket": "#FFFFFF", "Hotel": "#FFFFFF", "Add-on": TEKS}
 SKALA = [[0, "#FBF6F9"], [0.2, "#F3DCE6"], [0.4, "#E7B3C4"], [0.6, "#D17F9C"], [0.8, "#A3264A"],
          [1, "#6A1530"]]
 
@@ -572,8 +574,9 @@ def tiket(label, nilai, konteks="", sorot=False, negatif=False, tautan=None, nam
     awal, akhir, aksen = NADA_MERAH if merah else NADA_UNGU
     if sorot:
         pesan = pesan_sorot if pesan_sorot is not None else tr("Perlu perhatian.", "Needs attention.")
-        konteks = (f'<span class="tw-inline-flex tw-items-center tw-gap-1 tw-font-bold tw-text-rose-700">'
-                   f'{ikon("warning", "tw-text-[15px]")}{pesan}</span> {konteks}')
+        konteks = (f'<span class="tw-font-bold tw-text-rose-700">'
+                   f'<span class="ikon tw-text-[15px]" style="vertical-align:-2.5px;margin-right:3px" aria-hidden="true">warning</span>'
+                   f'{pesan}</span> {konteks}')
     tip = (f'<span class="tip tw-flex tw-h-6 tw-w-6 tw-shrink-0 tw-cursor-help tw-items-center tw-justify-center '
            f'tw-rounded-full tw-text-tinta-lemah hover:tw-bg-white/70">{ikon("info", "tw-text-[17px]")}'
            f'<span class="isi-tip">{definisi}</span></span>') if definisi else ""
@@ -608,31 +611,34 @@ def tiket_donut(label, pct_tiket, pct_hotel, pct_addon, tautan=None, nama_tautan
                 val_tiket=None, val_hotel=None, val_addon=None):
     awal, akhir, aksen = NADA_UNGU
     kel = 87.96
-    s1 = kel * pct_tiket / 100
-    s2 = kel * pct_hotel / 100
-    s3 = max(0.0, kel - s1 - s2)
+    celah = 1.1 if sum(x > 0.5 for x in (pct_tiket, pct_hotel, pct_addon)) > 1 else 0.0
+    s1 = max(0.0, kel * pct_tiket / 100 - celah) if pct_tiket > 0 else 0.0
+    s2 = max(0.0, kel * pct_hotel / 100 - celah) if pct_hotel > 0 else 0.0
+    s3 = max(0.0, kel * pct_addon / 100 - celah) if pct_addon > 0 else 0.0
+    o2 = kel * pct_tiket / 100
+    o3 = kel * (pct_tiket + pct_hotel) / 100
     lbl_tiket = tr("Tiket", "Ticket")
     tip_t = f"{lbl_tiket}: {uang_ringkas(val_tiket)} ({persen(pct_tiket)})" if val_tiket is not None else f"{lbl_tiket}: {persen(pct_tiket)}"
     tip_h = f"Hotel: {uang_ringkas(val_hotel)} ({persen(pct_hotel)})" if val_hotel is not None else f"Hotel: {persen(pct_hotel)}"
     tip_a = f"Add-on: {uang_ringkas(val_addon)} ({persen(pct_addon)})" if val_addon is not None else f"Add-on: {persen(pct_addon)}"
     svg = (
         f'<svg width="56" height="56" viewBox="0 0 36 36" class="tw-shrink-0" style="overflow:visible">'
-        f'<circle cx="18" cy="18" r="14" fill="none" stroke="{KONTEKS}" stroke-width="5"></circle>'
+        f'<circle cx="18" cy="18" r="14" fill="none" stroke="rgba(255,255,255,.88)" stroke-width="5.2"></circle>'
         f'<circle class="seg-donut" cx="18" cy="18" r="14" fill="none" stroke="{UTAMA}" stroke-width="5" '
         f'stroke-dasharray="{s1:.2f} {kel:.2f}" transform="rotate(-90 18 18)"><title>{tip_t}</title></circle>'
-        f'<circle class="seg-donut" cx="18" cy="18" r="14" fill="none" stroke="{UTAMA_MUDA}" stroke-width="5" '
-        f'stroke-dasharray="{s2:.2f} {kel:.2f}" stroke-dashoffset="{-s1:.2f}" transform="rotate(-90 18 18)"><title>{tip_h}</title></circle>'
-        f'<circle class="seg-donut" cx="18" cy="18" r="14" fill="none" stroke="#D8CFE6" stroke-width="5" '
-        f'stroke-dasharray="{s3:.2f} {kel:.2f}" stroke-dashoffset="{-(s1 + s2):.2f}" transform="rotate(-90 18 18)"><title>{tip_a}</title></circle>'
+        f'<circle class="seg-donut" cx="18" cy="18" r="14" fill="none" stroke="{WARNA_HOTEL}" stroke-width="5" '
+        f'stroke-dasharray="{s2:.2f} {kel:.2f}" stroke-dashoffset="{-o2:.2f}" transform="rotate(-90 18 18)"><title>{tip_h}</title></circle>'
+        f'<circle class="seg-donut" cx="18" cy="18" r="14" fill="none" stroke="{WARNA_ADDON}" stroke-width="5" '
+        f'stroke-dasharray="{s3:.2f} {kel:.2f}" stroke-dashoffset="{-o3:.2f}" transform="rotate(-90 18 18)"><title>{tip_a}</title></circle>'
         f'<text x="18" y="20" text-anchor="middle" font-size="7.5" font-weight="800" fill="{TEKS}" style="pointer-events:none">{persen(pct_tiket, 0)}</text>'
         f'</svg>')
     leg = (
         f'<div class="tw-flex tw-flex-col tw-gap-1 tw-text-[0.78rem] tw-text-tinta-lemah" style="min-width:0;white-space:nowrap">'
         f'<div class="baris-donut tw-flex tw-items-center tw-gap-1.5"><span class="titik-donut" style="background:{UTAMA}"></span>'
         f'<span>{lbl_tiket} <b class="tw-text-tinta">{persen(pct_tiket, 0)}</b></span><span class="isi-tip">{tip_t}</span></div>'
-        f'<div class="baris-donut tw-flex tw-items-center tw-gap-1.5"><span class="titik-donut" style="background:{UTAMA_MUDA}"></span>'
+        f'<div class="baris-donut tw-flex tw-items-center tw-gap-1.5"><span class="titik-donut" style="background:{WARNA_HOTEL}"></span>'
         f'<span>Hotel <b class="tw-text-tinta">{persen(pct_hotel, 0)}</b></span><span class="isi-tip">{tip_h}</span></div>'
-        f'<div class="baris-donut tw-flex tw-items-center tw-gap-1.5"><span class="titik-donut" style="background:#D8CFE6;box-shadow:inset 0 0 0 1px rgba(107,47,160,.25)"></span>'
+        f'<div class="baris-donut tw-flex tw-items-center tw-gap-1.5"><span class="titik-donut" style="background:{WARNA_ADDON}"></span>'
         f'<span>Add-on <b class="tw-text-tinta">{persen(pct_addon, 0)}</b></span><span class="isi-tip">{tip_a}</span></div></div>')
     tip = (f'<span class="tip tw-flex tw-h-6 tw-w-6 tw-shrink-0 tw-cursor-help tw-items-center tw-justify-center '
            f'tw-rounded-full tw-text-tinta-lemah hover:tw-bg-white/70">{ikon("info", "tw-text-[17px]")}'

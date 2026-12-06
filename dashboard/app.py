@@ -32,7 +32,7 @@ def hal(fungsi, judul, ikon, url, default=False):
 
 
 nav = st.navigation({
-    t.tr("Ikhtisar", "Overview"): [
+    t.tr("Utama", "Main"): [
         hal(halaman.ringkasan, t.tr("Ringkasan Eksekutif", "Executive Summary"),
             ":material/space_dashboard:", "ringkasan", True),
     ],
