@@ -113,7 +113,7 @@ pip install -r dashboard\requirements.txt
 streamlit run dashboard\app.py
 ```
 
-Buka http://localhost:8501 dan coba keenam halaman serta filternya. Versi online ada di https://vistaland-dwh.streamlit.app.
+Buka http://localhost:8501 dan coba keenam halaman, pemilih bahasa (ID/EN), serta filternya. Arsip versi evaluasi sebelumnya tersimpan di `dashboard_v2\app.py` (iterasi 2) dan `dashboard_v1\app.py` (iterasi 1). Versi online ada di https://vistaland-dwh.streamlit.app.
 
 ## 11. Evaluasi MTI
 
@@ -122,6 +122,6 @@ Alur evaluasi terdiri dari dua iterasi:
 1. Dashboard versi 1 dinilai oleh evaluator Heuristic Evaluation (form dari `docs/mti/Buat_Form_HE.gs`) dan oleh responden SUS putaran 1 (form dari `docs/mti/Buat_Form_SUS.gs` dengan `VERSI = 1`).
 2. Temuan dari kedua evaluasi dipakai untuk membuat dashboard versi 2.
 3. Dashboard versi 2 dinilai lagi oleh evaluator HE yang sama dan responden SUS yang sama (putaran 2, `VERSI = 2`).
-4. Kalau aturan berhenti di laporan belum terpenuhi, dibuat versi 3 sebagai versi final.
+4. Karena aturan berhenti di laporan belum terpenuhi pada iterasi 2, dibuat versi 3 di folder `dashboard/` sebagai versi final, sedangkan versi 2 diarsipkan ke `dashboard_v2/`.
 
 Cara membuat form: buka https://script.google.com, buat proyek baru, tempel isi file `.gs`, simpan, lalu jalankan fungsi `buatFormHE` atau `buatFormSUS`. Tautan form dan spreadsheet jawaban muncul di Log eksekusi. Skor SUS dihitung di `docs/mti/instrumen_MTI.xlsx`.

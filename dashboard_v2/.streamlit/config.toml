@@ -1,0 +1,33 @@
+[server]
+enableStaticServing = true
+
+[theme]
+base = "light"
+primaryColor = "#6B2FA0"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F1F5"
+textColor = "#1E1B26"
+borderColor = "#E0DDE6"
+dataframeHeaderBackgroundColor = "#EDE4F7"
+dataframeHeaderTextColor = "#1E1B26"
+baseRadius = "large"
+font = "'Plus Jakarta Sans', 'Segoe UI', sans-serif"
+headingFont = "'Plus Jakarta Sans', 'Segoe UI', sans-serif"
+
+[[theme.fontFaces]]
+family = "Plus Jakarta Sans"
+url = "app/static/jakarta.woff2"
+weight = "200 800"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F2F1F5"
+textColor = "#1E1B26"
+primaryColor = "#6B2FA0"
+borderColor = "#E6E4EA"

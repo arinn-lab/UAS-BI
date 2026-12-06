@@ -44,11 +44,13 @@ Langkah uji lengkap beserta daftar bukti ada di [PANDUAN_UJI.md](PANDUAN_UJI.md)
 | `sql/03_rbac.sh` | peran viewer, analyst, engineer, admin |
 | `sql/04_explain_analyze.sql` | uji performa query |
 | `sql/05_uji_rbac.sql` | uji hak akses per user |
-| `dashboard/` | `app.py` (navigasi), `halaman.py` (isi halaman), `tampilan.py` (warna dan komponen), `sumber_data.py` (PostgreSQL atau salinan) |
+| `dashboard/` | dashboard versi 3 (final): `app.py` (navigasi), `halaman.py` (isi halaman), `tampilan.py` (warna dan komponen), `sumber_data.py` (PostgreSQL atau salinan) |
+| `dashboard_v2/` | dashboard versi 2 yang dinilai pada evaluasi iterasi 2, beserta salinan data dan konfigurasinya sendiri |
+| `dashboard_v1/` | dashboard versi 1 yang dinilai pada evaluasi iterasi 1, beserta salinan data dan konfigurasinya sendiri |
 | `dashboard/data/` | salinan data mart untuk dashboard online |
 | `docs/kamus_data.md` | kamus data, definisi KPI, aturan kualitas data |
 | `docs/hasil_explain.txt` | hasil EXPLAIN ANALYZE |
-| `docs/mti/` | instrumen HE dan SUS, skrip Google Form |
+| `docs/mti/` | skrip Google Form (HE, SUS, dan penilaian keparahan untuk iterasi 1 dan 2), panduan evaluator, dan `instrumen_MTI.xlsx` berisi data serta perhitungan hasil evaluasi |
 | `data/raw/` | tiga file sumber |
 
 ## Menjalankan dari nol (Windows PowerShell)
@@ -84,10 +86,10 @@ Buka Airflow, pilih DAG `vistaland_etl`, lalu klik Trigger. DAG ini menjalankan 
 python -m venv .venv-dashboard
 .\.venv-dashboard\Scripts\Activate.ps1
 pip install -r dashboard\requirements.txt
-streamlit run dashboard\app.py
+python -m streamlit run dashboard\app.py
 ```
 
-Kalau `Activate.ps1` diblokir, jalankan dulu `Set-ExecutionPolicy -Scope Process Bypass`.
+Kalau `Activate.ps1` diblokir, jalankan dulu `Set-ExecutionPolicy -Scope Process Bypass`. Kalau PostgreSQL di Docker tidak dinyalakan, jalankan `$env:DASHBOARD_MODE="snapshot"` sebelum perintah streamlit supaya dashboard membaca salinan data mart.
 
 ### ETL tanpa Airflow (opsional)
 
@@ -100,14 +102,14 @@ python etl\run_etl.py
 
 | Halaman | Isi |
 |---|---|
-| Ringkasan Eksekutif | Total Revenue, Revenue Mix, Promo Validity Rate, Average Crowd Level, Average Wait Time, tren revenue atau jumlah booking, crowd per taman, tiga hal yang perlu ditindaklanjuti, ringkasan per taman dengan rincian |
-| Penjualan & Revenue | revenue per bulan atau kuartal per komponen, perbandingan menurut dimensi pilihan, Revenue Mix per kategori resort, revenue per state |
-| Validitas Promo | Promo Validity Rate, validitas Florida Resident, daftar booking yang perlu ditinjau (bisa diunduh) |
-| Crowd & Operasional | heatmap taman per bulan, Rainy-Day Crowd Difference, kondisi hari, hari dalam minggu, Operating Minutes |
-| Waktu Tunggu Wahana | Average dan Max Wait Time, 10 wahana terlama, rata-rata per taman, tabel semua wahana |
-| Kamus KPI & Data | definisi KPI, catatan data, status data |
+| Ringkasan Eksekutif | total pendapatan, komposisi pendapatan, tingkat promo valid, rata-rata kepadatan, rata-rata waktu tunggu, tren penjualan, tiga hal yang perlu ditindaklanjuti, kondisi tiap taman dengan rincian |
+| Penjualan & Pendapatan | pendapatan per bulan atau kuartal, penyumbang pendapatan terbesar menurut dimensi pilihan, komposisi pendapatan per kategori resort, asal state tamu |
+| Validitas Promo | tingkat promo valid, promo yang bermasalah, state asal tamu yang promonya perlu ditinjau, daftar booking yang bisa dicari dan diunduh |
+| Kepadatan & Operasional | kepadatan per taman per bulan atau per hari, pengaruh kondisi hari dan hujan, lama taman buka |
+| Waktu Tunggu Wahana | rata-rata dan waktu tunggu terlama, wahana dengan antrean terlama, perbandingan antartaman, tabel semua wahana |
+| Bantuan | definisi KPI dan catatan data |
 
-Interaksi yang tersedia: filter per halaman di bilah filter atas, kartu KPI di Ringkasan yang bisa diklik untuk membuka halaman rincian, pilihan tampilan revenue atau jumlah booking pada grafik tren, baris tabel ringkasan per taman yang bisa dipilih untuk melihat rincian taman, tooltip di semua grafik, tabel yang bisa diurutkan, dan unduh CSV.
+Setiap halaman diawali kartu ringkasan, lalu bagian bernomor yang masing-masing menjawab satu pertanyaan. Pilihan tahun dan tombol Filter lain ada di bilah atas halaman, sedangkan sidebar berisi menu navigasi (yang menyusut menjadi kapsul ikon saat ditutup) dan pemilih bahasa (ID dan EN). Interaksi yang tersedia: tab dan pilihan tampilan di setiap bagian, kartu KPI yang bisa diklik untuk membuka halaman rincian, hover nilai dolar pada donut komposisi pendapatan, klik batang periode di halaman Penjualan untuk membedah rincian periode, klik batang negara bagian di halaman Validitas Promo untuk menyaring tabel booking dan unduhan CSV, kalkulator simulasi what-if penertiban promo terhadap target 90%, klik sel peta warna di halaman Kepadatan untuk melihat rincian tanggal puncak dan hujan, grafik dan baris tabel taman yang bisa dipilih untuk melihat rincian taman, slider jumlah data, tooltip di semua grafik, ikon i berisi penjelasan, kotak cari, dan tabel yang bisa diurutkan.
 
 Acuan desain dashboard ada di laporan subbab 2.12. Komponen HTML (kepala halaman, kartu KPI, kartu tindak lanjut) memakai Tailwind CSS yang sudah dikompilasi ke `dashboard/static/tailwind.css`, jadi Node.js tidak diperlukan untuk menjalankan dashboard. Kalau kelas Tailwind di file `.py` diubah, kompilasi ulang dari folder proyek:
 
@@ -119,11 +121,15 @@ Huruf Plus Jakarta Sans berlisensi SIL Open Font License (file lisensi ada di `d
 
 ### Versi dashboard
 
-Folder `dashboard` berisi versi 2, yaitu hasil perbaikan dari evaluasi heuristik dan SUS putaran 1. Folder `dashboard_v1` berisi versi 1 yang dinilai evaluator heuristik dan responden SUS putaran 1, sama dengan tag `v1.0-evaluasi` di GitHub. Keduanya bisa dijalankan bersamaan:
+Folder `dashboard` berisi versi 3 (versi final setelah perbaikan temuan evaluasi iterasi 2). Folder `dashboard_v2` berisi versi 2 yang dinilai evaluator heuristik dan responden SUS putaran 2 (sama dengan tag `v2.0-evaluasi` di GitHub), sedangkan folder `dashboard_v1` berisi versi 1 yang dinilai pada putaran 1 (sama dengan tag `v1.0-evaluasi` di GitHub). Ketiganya bisa dijalankan bersamaan:
 
-```bash
-streamlit run dashboard/app.py
-cd dashboard_v1 && streamlit run app.py --server.port 8502
+```powershell
+$env:DASHBOARD_MODE="snapshot"
+python -m streamlit run dashboard/app.py
+cd dashboard_v2
+python -m streamlit run app.py --server.port 8502
+cd ..\dashboard_v1
+python -m streamlit run app.py --server.port 8503
 ```
 
 ### Dashboard online

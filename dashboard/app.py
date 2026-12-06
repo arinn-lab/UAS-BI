@@ -32,17 +32,27 @@ def hal(fungsi, judul, ikon, url, default=False):
 
 
 nav = st.navigation({
-    "Ikhtisar": [hal(halaman.ringkasan, "Ringkasan Eksekutif", ":material/space_dashboard:", "ringkasan", True)],
-    "Analisis": [
-        hal(halaman.penjualan, "Penjualan & Pendapatan", ":material/payments:", "penjualan"),
-        hal(halaman.promo, "Validitas Promo", ":material/sell:", "promo"),
-        hal(halaman.crowd, "Kepadatan & Operasional", ":material/groups:", "crowd"),
-        hal(halaman.waktu_tunggu, "Waktu Tunggu Wahana", ":material/schedule:", "waktu-tunggu"),
+    t.tr("Ikhtisar", "Overview"): [
+        hal(halaman.ringkasan, t.tr("Ringkasan Eksekutif", "Executive Summary"),
+            ":material/space_dashboard:", "ringkasan", True),
     ],
-    "Lainnya": [hal(halaman.kamus, "Bantuan", ":material/help:", "bantuan")],
+    t.tr("Analisis", "Analysis"): [
+        hal(halaman.penjualan, t.tr("Penjualan & Pendapatan", "Sales & Revenue"),
+            ":material/payments:", "penjualan"),
+        hal(halaman.promo, t.tr("Validitas Promo", "Promo Validity"),
+            ":material/sell:", "promo"),
+        hal(halaman.crowd, t.tr("Kepadatan & Operasional", "Crowd & Operations"),
+            ":material/groups:", "crowd"),
+        hal(halaman.waktu_tunggu, t.tr("Waktu Tunggu Wahana", "Ride Wait Times"),
+            ":material/schedule:", "waktu-tunggu"),
+    ],
+    t.tr("Lainnya", "Other"): [
+        hal(halaman.kamus, t.tr("Bantuan", "Help"), ":material/help:", "bantuan"),
+    ],
 })
 
 with st.sidebar:
+    t.pemilih_bahasa()
     t.kartu_organisasi()
 
 nav.run()
