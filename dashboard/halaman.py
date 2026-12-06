@@ -609,7 +609,7 @@ def penjualan(d, info):
             t.tampil(fig)
 
     with t.bagian(t.tr("Bagaimana rasio pendapatan tiap tipe hotel?",
-                       "How does revenue mix vary by resort?")):
+                       "How does revenue ratio vary by resort?")):
         gr, teks = t.isi_bagian(True)
         nama_komp = [t.tr("Tiket", "Ticket"), "Hotel", "Add-on"]
         m = s.groupby("resort_category")[["ticket_revenue", "hotel_revenue", "addon_revenue"]].sum()

@@ -67,8 +67,8 @@ STATUS_WAHANA_ID = {
 
 LABEL = {
     "Total Revenue": ("Total pendapatan", "Total Revenue"),
-    "Revenue Mix (tiket)": ("Rasio pendapatan", "Revenue Mix"),
-    "Revenue Mix": ("Rasio pendapatan", "Revenue Mix"),
+    "Revenue Mix (tiket)": ("Rasio pendapatan", "Revenue Ratio"),
+    "Revenue Mix": ("Rasio pendapatan", "Revenue Ratio"),
     "Average Revenue per Booking": ("Pendapatan rata-rata per booking", "Average Revenue per Booking"),
     "Revenue per Tamu": ("Pendapatan per tamu", "Revenue per Guest"),
     "Promo Validity Rate": ("Tingkat promo valid", "Promo Validity Rate"),
