@@ -1,0 +1,40 @@
+@startuml pipeline
+' alur task pipeline etl di airflow (dag manual vistaland_etl dan jadwal harian)
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 13
+
+start
+fork
+  :extract_booking\n(02:00, incremental BookingID);
+fork again
+  :extract_calendar\n(03:00, upsert park_id dan date);
+fork again
+  :extract_ridestats\n(tanggal 1 tiap bulan 04:00, upsert);
+end fork
+:transform_validasi\n(04:30, ambang kualitas 1%, tanpa retry);
+if (Baris tidak valid lebih dari 1%?) then (ya)
+  :Pipeline berhenti\nDWH tidak berubah\nemail darurat;
+  stop
+else (tidak)
+endif
+:load_dimensi\n(05:00, 9 dimensi);
+:load_fakta\n(05:15, 3 fakta);
+:refresh_mart\n(05:30);
+:validasi_source_mart\n(jumlah baris dan pendapatan);
+fork
+  :cek_ketepatan_waktu\n(data siap sebelum 06:00);
+  :ringkasan_data_steward\n(email kualitas data);
+fork again
+  :ekspor_snapshot\n(salinan mart untuk dashboard online);
+end fork
+stop
+
+note right
+  Setiap task: retry 3 kali, jeda 10 menit.
+  Jika tetap gagal: on_failure_callback menulis log,
+  mencatat ke audit.etl_log, dan mengirim email.
+  Terpisah: backup_database dan retensi_data (23:00).
+end note
+@enduml

@@ -125,9 +125,3 @@ Alur evaluasi terdiri dari dua iterasi:
 4. Karena aturan berhenti di laporan belum terpenuhi pada iterasi 2, dibuat versi 3 di folder `dashboard/` sebagai versi final, sedangkan versi 2 diarsipkan ke `dashboard_v2/`.
 
 Cara membuat form: buka https://script.google.com, buat proyek baru, tempel isi file `.gs`, simpan, lalu jalankan fungsi `buatFormHE` atau `buatFormSUS`. Tautan form dan spreadsheet jawaban muncul di Log eksekusi. Skor SUS dihitung di `docs/mti/instrumen_MTI.xlsx`.
-
-## Uji dashboard online dengan Neon
-
-1. Jalankan `sql/06_salin_ke_neon.sh` sesuai README bagian Dashboard online. Hasil yang diharapkan: 5000 booking dan pendapatan 21633888.40.
-2. Isi Secrets di Streamlit Cloud, lalu Reboot app.
-3. Buka https://vistaland-dwh.streamlit.app, halaman Bantuan. Hasil yang diharapkan: sumber data tertulis "PostgreSQL cloud Neon (schema mart, akun vl_viewer)".

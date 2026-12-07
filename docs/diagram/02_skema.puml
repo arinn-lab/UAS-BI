@@ -1,0 +1,75 @@
+@startuml skema
+' galaxy schema vistaland: 3 fakta, 9 dimensi (kolom lengkap ada di tabel laporan)
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontSize 14
+skinparam linetype ortho
+skinparam nodesep 25
+skinparam ranksep 70
+hide circle
+hide methods
+
+entity "Dim_Date" as dd {
+  * date_key <<PK>>
+}
+entity "Dim_Customer" as dcu {
+  * customer_key <<PK>>
+}
+entity "Dim_Package" as dpk {
+  * package_key <<PK>>
+}
+entity "Dim_Channel_Promo" as dcp {
+  * channel_promo_key <<PK>>
+}
+entity "Dim_Event" as dev {
+  * event_key <<PK>>
+}
+
+entity "Fact_Booking" as fb {
+  * booking_id <<PK>>
+  --
+  arrival_date_key <<FK>>
+  purchase_date_key <<FK>>
+  customer_key <<FK>>
+  package_key <<FK>>
+  channel_promo_key <<FK>>
+  event_key <<FK>>
+}
+entity "Fact_Crowd_Daily" as fc {
+  * date_key <<PK, FK>>
+  * park_key <<PK, FK>>
+  --
+  day_condition_key <<FK>>
+}
+entity "Fact_Wait_Time" as fw {
+  * year_key <<PK, FK>>
+  * park_key <<PK, FK>>
+  * ride_key <<PK, FK>>
+}
+
+entity "Dim_Day_Condition" as ddc {
+  * day_condition_key <<PK>>
+}
+entity "Dim_Park" as dp {
+  * park_key <<PK>>
+}
+entity "Dim_Year" as dy {
+  * year_key <<PK>>
+}
+entity "Dim_Ride" as dr {
+  * ride_key <<PK>>
+}
+
+dcu ||--o{ fb
+dpk ||--o{ fb
+dcp ||--o{ fb
+dev ||--o{ fb
+dd ||--o{ fb
+dd ||--o{ fc
+
+fc }o--|| ddc
+fc }o--|| dp
+fw }o--|| dp
+fw }o--|| dy
+fw }o--|| dr
+@enduml

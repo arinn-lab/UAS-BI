@@ -1,0 +1,42 @@
+@startuml arsitektur
+' arsitektur end-to-end vistaland dwh
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 13
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 50
+left to right direction
+
+rectangle "Sumber Data (Kaggle)" as SRC {
+  rectangle "Theme Park Mock Data.xlsx\n(booking, simulasi)" as src1
+  rectangle "calendar_enriched.csv.xlsx\n(kepadatan harian, nyata)" as src2
+  rectangle "ridestats.csv\n(waktu tunggu, nyata)" as src3
+}
+
+rectangle "Apache Airflow 3\nextract, transform dan validasi,\nload, refresh mart" as AF
+
+rectangle "PostgreSQL 17" as PG {
+  database "stg\n(staging)" as stg
+  database "dw\n(3 fakta, 9 dimensi)" as dw
+  database "mart\n(view dashboard)" as mart
+}
+
+database "MinIO\narsip sumber (vistaland-raw)\nbackup terenkripsi (vistaland-backup)" as minio
+database "audit\nlog setiap langkah\n(etl_log, data_quality_log)" as aud
+
+rectangle "Dashboard Streamlit\n(akun vl_viewer)" as dash
+actor "Executive Leadership\ndan tim terkait" as user
+
+src1 --> AF
+src2 --> AF
+src3 --> AF
+AF --> stg
+stg --> dw
+dw --> mart
+mart --> dash
+dash --> user
+AF ..> minio
+AF ..> aud
+@enduml

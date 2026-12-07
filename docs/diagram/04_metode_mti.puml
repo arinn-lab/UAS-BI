@@ -1,0 +1,41 @@
+@startuml metode_mti
+' alur penerapan metode mti dalam dua iterasi
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Times New Roman
+skinparam defaultFontSize 13
+
+start
+:Wireframe dan acuan desain;
+:Dashboard versi 1;
+
+partition "Iterasi 1" {
+  fork
+    :Heuristic Evaluation\n(4 evaluator, 10 heuristik Nielsen);
+    :Penilaian keparahan bersama\n(severity 0 sampai 4);
+  fork again
+    :Tugas dan kuesioner SUS putaran 1\n(21 responden);
+  end fork
+  :Rekap temuan, skor SUS,\nkeberhasilan tugas;
+}
+
+:Perbaikan sesuai aturan berhenti\nmenjadi dashboard versi 2;
+
+partition "Iterasi 2" {
+  fork
+    :Heuristic Evaluation\n(evaluator yang sama);
+    :Penilaian keparahan bersama;
+  fork again
+    :Tugas dan SUS putaran 2\n(responden yang sama);
+  end fork
+  :Bandingkan putaran 1 dan 2\n(uji Wilcoxon);
+}
+
+if (Memenuhi aturan berhenti?) then (belum sepenuhnya)
+  :Perbaikan temuan iterasi 2\nmenjadi dashboard versi 3 (final);
+else (ya)
+  :Versi 2 menjadi versi final;
+endif
+:Insight dan rekomendasi manajerial;
+stop
+@enduml
