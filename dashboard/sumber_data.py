@@ -40,7 +40,7 @@ def _engine():
         host=os.getenv("DASHBOARD_DB_HOST", "localhost"),
         port=int(os.getenv("DASHBOARD_DB_PORT", "5433")),
         database=os.getenv("DB_NAME", "vistaland_dwh"),
-        query={"connect_timeout": "5"},
+        query={"connect_timeout": "5", **({"sslmode": ssl} if (ssl := os.getenv("DASHBOARD_DB_SSLMODE")) else {})},
     )
     return create_engine(url)
 
@@ -64,7 +64,8 @@ def _dari_db():
     st_row = pd.read_sql("SELECT * FROM mart.v_status_data", eng).iloc[0]
     info = {
         "mode": "langsung",
-        "keterangan": "PostgreSQL (schema mart, akun vl_viewer)",
+        "keterangan": ("PostgreSQL cloud Neon" if "neon.tech" in os.getenv("DASHBOARD_DB_HOST", "") else "PostgreSQL lokal")
+        + f" (schema mart, akun {os.getenv('DASHBOARD_DB_USER', 'vl_viewer')})",
         "mart_diperbarui": st_row["mart_diperbarui"],
         "status_validasi": st_row["status_validasi"],
     }

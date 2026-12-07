@@ -696,12 +696,10 @@ def promo(d, info):
         t.tr("Berapa booking promo yang valid,", "How many promo bookings are valid,"),
         t.tr("dan mana yang perlu ditinjau?", "and which ones need review?"),
         t.tr(
-            f'<span class="tw-font-extrabold tw-text-rose-700">{t.angka(len(bad))}</span> booking berpromo tidak sesuai aturan, '
-            f'dengan pendapatan <span class="tw-font-bold tw-text-rose-700">{t.uang(bad["total_revenue"].sum())}</span>. '
-            f'Semuanya berasal dari promo Florida Resident.',
-            f'<span class="tw-font-extrabold tw-text-rose-700">{t.angka(len(bad))}</span> promotional bookings violate rules, '
-            f'with revenue of <span class="tw-font-bold tw-text-rose-700">{t.uang(bad["total_revenue"].sum())}</span>. '
-            f'All come from Florida Resident promo.',
+            f'<span class="tw-font-extrabold tw-text-rose-700">{t.persen(100 - pvr)}</span> booking berpromo tidak sesuai aturan, '
+            f'dan semuanya berasal dari promo Florida Resident.',
+            f'<span class="tw-font-extrabold tw-text-rose-700">{t.persen(100 - pvr)}</span> of promotional bookings violate rules, '
+            f'and all of them come from the Florida Resident promo.',
         ),
         sorot=pvr < 90)
 

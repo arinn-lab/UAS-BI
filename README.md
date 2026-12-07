@@ -134,9 +134,29 @@ python -m streamlit run app.py --server.port 8503
 
 ### Dashboard online
 
-Server Streamlit Community Cloud tidak bisa menjangkau PostgreSQL di laptop. Karena itu task `ekspor_snapshot` menyalin isi view mart ke `dashboard/data` memakai akun `vl_viewer` setelah validasi mart berhasil. Folder ini ikut di-push ke GitHub dan dibaca oleh dashboard online. Di laptop, dashboard tetap membaca PostgreSQL langsung. Mode bisa dipaksa dengan variabel `DASHBOARD_MODE=db` atau `DASHBOARD_MODE=snapshot`.
+Dashboard online di Streamlit Community Cloud membaca data mart dari PostgreSQL cloud terkelola (Neon), karena server Streamlit tidak bisa menjangkau PostgreSQL di laptop. Schema `dw`, `mart`, dan `audit` disalin ke Neon dengan skrip `sql/06_salin_ke_neon.sh`, lalu dashboard membaca view mart memakai akun `vl_viewer` yang hanya punya hak baca. Folder `dashboard/data` tetap disimpan sebagai cadangan: kalau Neon tidak bisa dihubungi, dashboard otomatis memakai salinan ini dan menuliskan keterangannya di halaman Bantuan.
 
-Deploy dilakukan di https://share.streamlit.io dengan memilih repository ini, branch `main`, dan file `dashboard/app.py`. Tidak perlu mengisi secrets. Setelah perubahan kode di-push ke GitHub, lakukan Reboot app supaya semua modul dimuat ulang.
+Menyalin data mart ke Neon (jalankan setelah pipeline selesai dan validasi mart berhasil). Ambil connection string dari Neon Console (Connection Details, role pemilik database), lalu:
+
+```powershell
+docker cp sql/06_salin_ke_neon.sh vistaland_db:/tmp/salin_ke_neon.sh
+docker exec -e NEON_URL="postgresql://<role>:<password>@<host>/<database>?sslmode=require" -e NEON_VIEWER_PASSWORD="<password vl_viewer>" vistaland_db bash -c "tr -d '\r' < /tmp/salin_ke_neon.sh | bash"
+```
+
+Baris terakhir keluarannya harus menunjukkan 5000 booking dan pendapatan 21633888.40, sama dengan PostgreSQL di laptop.
+
+Deploy dilakukan di https://share.streamlit.io dengan memilih repository ini, branch `main`, dan file `dashboard/app.py`. Di Settings, bagian Secrets, isi:
+
+```toml
+DASHBOARD_DB_HOST = "<host Neon, contoh ep-xxx.ap-southeast-1.aws.neon.tech>"
+DASHBOARD_DB_PORT = "5432"
+DB_NAME = "<database Neon>"
+DASHBOARD_DB_USER = "vl_viewer"
+DASHBOARD_DB_PASSWORD = "<password vl_viewer>"
+DASHBOARD_DB_SSLMODE = "require"
+```
+
+Secrets hanya tersimpan di Streamlit Cloud dan tidak ikut di-push ke GitHub. Setelah perubahan kode atau secrets, lakukan Reboot app supaya semua modul dimuat ulang.
 
 ## Jadwal (zona waktu America/New_York)
 
